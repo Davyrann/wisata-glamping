@@ -22,11 +22,58 @@
 
             <nav class="px-2 lg:px-3 py-6 space-y-1" aria-label="Navigasi dashboard">
                 @if (auth()->user()?->role === 'staff')
+                    {{-- Dashboard Operasional --}}
                     <a href="{{ route('staff.dashboard') }}"
-                       class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.dashboard') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
-                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
-                        <span class="hidden lg:block">Operasional Staff</span>
+                    class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.dashboard') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <rect x="3" y="3" width="8" height="8" rx="1"/>
+                            <rect x="13" y="3" width="8" height="8" rx="1"/>
+                            <rect x="3" y="13" width="8" height="8" rx="1"/>
+                            <rect x="13" y="13" width="8" height="8" rx="1"/>
+                        </svg>
+                        <span class="hidden lg:block">Dashboard Operasional</span>
                     </a>
+
+                    {{-- Check-in dan Check-out --}}
+                    <a href="{{ route('staff.checkin.index') }}"
+                    class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.checkin.*', 'staff.checkout.*') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                        <span class="hidden lg:block">Check-in / Check-out</span>
+                    </a>
+
+                    {{-- Pembatalan Booking --}}
+                    <a href="{{ route('staff.cancellations.index') }}"
+                    class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.cancellations.*') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M9 9l6 6M15 9l-6 6"/>
+                        </svg>
+                        <span class="hidden lg:block">Pembatalan Booking</span>
+                    </a>
+
+                    {{-- Inventori Kamar --}}
+                    <a href="{{ route('staff.rooms.index') }}"
+                    class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.rooms.*') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="M3 21V8l9-5 9 5v13"/>
+                            <path d="M9 21v-6h6v6M3 10h18"/>
+                        </svg>
+                        <span class="hidden lg:block">Inventori Kamar</span>
+                    </a>
+
+                    {{-- Manajemen Artikel --}}
+                    <a href="{{ route('staff.articles.index') }}"
+                    class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('staff.articles.*') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="M4 4h16v16H4z"/>
+                            <path d="M8 8h8M8 12h8M8 16h5"/>
+                        </svg>
+                        <span class="hidden lg:block">Manajemen Artikel</span>
+                    </a>
+
                 @elseif (auth()->user()?->role === 'admin')
                     <a href="{{ route('admin.dashboard') }}"
                        class="flex items-center justify-center lg:justify-start gap-3 min-h-11 px-3 rounded-md text-sm {{ request()->routeIs('admin.dashboard') ? 'bg-ink-800 border-l-2 border-ember-600 text-white font-semibold' : 'text-text-on-ink/80 hover:bg-ink-800' }}">

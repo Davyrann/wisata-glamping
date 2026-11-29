@@ -11,11 +11,15 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PreparationChecklistController;
 use App\Http\Controllers\PublicBookingCheckController;
-use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\User\AccountController;
 use App\Http\Controllers\User\BookingController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\RoomController;
+use App\Http\Controllers\Staff\RoomController as StaffRoomController;
+use App\Http\Controllers\Staff\CheckInOutController;
+use App\Http\Controllers\Staff\CancellationController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\ArticleController as StaffArticleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -79,8 +83,51 @@ Route::middleware('auth')->group(function (): void {
     });
 
     // Rute Khusus Peran Staf Operasional & Supervisi Admin
-    Route::middleware('role:staff,admin')->prefix('staff')->group(function (): void {
+        Route::middleware('role:staff,admin')->prefix('staff')->group(function (): void {
         Route::get('/dashboard', StaffDashboardController::class)->name('staff.dashboard');
+        Route::resource('rooms', StaffRoomController::class)
+            ->except(['show'])
+            ->names([
+                'index' => 'staff.rooms.index',
+                'create' => 'staff.rooms.create',
+                'store' => 'staff.rooms.store',
+                'edit' => 'staff.rooms.edit',
+                'update' => 'staff.rooms.update',
+                'destroy' => 'staff.rooms.destroy',
+            ]);
+
+        // Manajemen artikel oleh Staff.
+        Route::resource('articles', StaffArticleController::class)
+            ->except(['show'])
+            ->names([
+                'index' => 'staff.articles.index',
+                'create' => 'staff.articles.create',
+                'store' => 'staff.articles.store',
+                'edit' => 'staff.articles.edit',
+                'update' => 'staff.articles.update',
+                'destroy' => 'staff.articles.destroy',
+            ]);
+
+        // Operasional check-in dan check-out.
+        Route::get('/check-in-out', [CheckInOutController::class, 'index'])
+            ->name('staff.checkin.index');
+
+        Route::post('/bookings/{booking}/check-in', [CheckInOutController::class, 'checkIn'])
+            ->name('staff.checkin.process');
+
+        Route::post('/bookings/{booking}/check-out', [CheckInOutController::class, 'checkOut'])
+            ->name('staff.checkout.process');
+
+        // Manajemen pengajuan pembatalan reservasi.
+        Route::get('/cancellations', [CancellationController::class, 'index'])
+            ->name('staff.cancellations.index');
+
+        Route::post('/cancellations/{cancellationRequest}/approve', [CancellationController::class, 'approve'])
+            ->name('staff.cancellations.approve');
+
+        Route::post('/cancellations/{cancellationRequest}/reject', [CancellationController::class, 'reject'])
+            ->name('staff.cancellations.reject');
+
     });
 
     // Rute Khusus Administrator Sistem (Admin Role)

@@ -704,40 +704,49 @@
 
         <!-- 3 Articles Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @forelse ($articles ?? collect() as $article)
-                <article class="flex flex-col border border-border-subtle bg-canvas group">
-                    <div class="relative overflow-hidden aspect-16/10 bg-black">
-                        <img src="{{ asset($article->thumbnail_path ?: 'images/Camp_premium.jpg') }}"
-                             alt="{{ $article->title }}"
-                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                             loading="lazy">
-                    </div>
-                    <div class="p-6 grow flex flex-col justify-between space-y-4">
-                        <div>
-                            <h3 class="text-lg font-bold font-sans text-primary leading-snug mb-3">
-                                @if ($article->slug)
-                                    <a href="{{ route('articles.show', $article->slug) }}" class="hover:underline underline-offset-4">{{ $article->title }}</a>
-                                @else
-                                    {{ $article->title }}
-                                @endif
-                            </h3>
-                            <p class="font-serif text-xs sm:text-sm text-neutral-dark leading-relaxed line-clamp-3">
-                                {{ $article->content }}
-                            </p>
-                        </div>
-                        <div class="pt-4 border-t border-border-subtle flex items-center justify-between text-xs font-mono text-primary">
-                            <span>Panduan Atara</span>
+        @forelse ($articles ?? collect() as $article)
+            <article class="flex flex-col border border-border-subtle bg-canvas group">
+                <div class="relative overflow-hidden aspect-16/10 bg-black">
+                    <img
+                        src="{{ $article->thumbnail_path
+                            ? (str_starts_with($article->thumbnail_path, 'articles/')
+                                ? Storage::url($article->thumbnail_path)
+                                : asset($article->thumbnail_path))
+                            : asset('images/Camp_premium.jpg') }}"
+                        alt="{{ $article->title }}"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy">
+                </div>
+
+                <div class="p-6 grow flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-lg font-bold font-sans text-primary leading-snug mb-3">
                             @if ($article->slug)
-                                <a href="{{ route('articles.show', $article->slug) }}" class="underline">Baca Selengkapnya</a>
+                                <a href="{{ route('articles.show', $article->slug) }}" class="hover:underline underline-offset-4">{{ $article->title }}</a>
                             @else
-                                <span class="text-muted-stone">Panduan Singkat</span>
+                                {{ $article->title }}
                             @endif
-                        </div>
+                        </h3>
+
+                        <p class="font-serif text-xs sm:text-sm text-neutral-dark leading-relaxed line-clamp-3">
+                            {{ $article->content }}
+                        </p>
                     </div>
-                </article>
-            @empty
-                <p class="col-span-full text-sm text-muted-stone">Artikel edukasi sedang disiapkan.</p>
-            @endforelse
+
+                    <div class="pt-4 border-t border-border-subtle flex items-center justify-between text-xs font-mono text-primary">
+                        <span>Panduan Atara</span>
+                        @if ($article->slug)
+                            <a href="{{ route('articles.show', $article->slug) }}" class="underline">Baca Selengkapnya</a>
+                        @else
+                            <span class="text-muted-stone">Panduan Singkat</span>
+                        @endif
+                    </div>
+                </div>
+            </article>
+        @empty
+            <p class="col-span-full text-sm text-muted-stone">Artikel edukasi sedang disiapkan.</p>
+        @endforelse
+
         </div>
 
     </div>

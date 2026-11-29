@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property Carbon|null $check_in_at
  * @property Carbon|null $check_out_at
+ * @property array<string, bool>|null $handover_checklist
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -59,6 +60,7 @@ class Booking extends Model
         'status',
         'check_in_at',
         'check_out_at',
+        'handover_checklist',
     ];
 
     /**
@@ -76,6 +78,7 @@ class Booking extends Model
             'total_amount' => 'decimal:2',
             'check_in_at' => 'datetime',
             'check_out_at' => 'datetime',
+            'handover_checklist' => 'array',
         ];
     }
 
@@ -144,9 +147,9 @@ class Booking extends Model
     }
 
     /**
-     * Scope untuk menyaring reservasi berdasarkan tab navigasi (upcoming, ongoing, completed, cancelled).
+     * Scope untuk menyaring reservasi berdasarkan tab navigasi.
      *
-     * @param  Builder<Booking>  $query
+     * @param Builder<Booking> $query
      * @return Builder<Booking>
      */
     public function scopeInTab(Builder $query, string $tab, string $today): Builder
