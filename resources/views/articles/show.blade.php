@@ -26,7 +26,13 @@
 
         @if ($article->thumbnail_path)
             <div class="aspect-16/9 overflow-hidden border border-border-subtle bg-canvas mb-8">
-                <img src="{{ asset($article->thumbnail_path) }}" alt="{{ $article->title }}" class="w-full h-full object-cover">
+                <img
+                    src="{{ str_starts_with($article->thumbnail_path, 'articles/')
+                        ? Storage::url($article->thumbnail_path)
+                        : asset($article->thumbnail_path) }}"
+                    alt="{{ $article->title }}"
+                    class="w-full h-full object-cover"
+                >
             </div>
         @endif
 
