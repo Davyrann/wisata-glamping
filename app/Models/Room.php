@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Model kamar / tipe akomodasi glamping Atara.
@@ -57,5 +58,19 @@ class Room extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    /**
+     * URL publik gambar kamar (mendukung asset bawaan dan hasil upload storage).
+     */
+    public function getImageUrlAttribute(): string
+    {
+        if (! $this->image_path) {
+            return asset('images/Camp_premium.jpg');
+        }
+
+        return str_starts_with($this->image_path, 'rooms/')
+            ? Storage::url($this->image_path)
+            : asset($this->image_path);
     }
 }

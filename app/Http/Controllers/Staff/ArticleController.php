@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Mengelola CRUD artikel edukasi wisata glamping oleh Staff.
+ */
 class ArticleController extends Controller
 {
     /**
@@ -246,7 +249,7 @@ class ArticleController extends Controller
                 )
                 ->exists()
         ) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 

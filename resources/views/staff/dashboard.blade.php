@@ -35,7 +35,7 @@
 
 {{-- Metrik utama --}}
 <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-    <div class="bg-surface border border-line rounded-[10px] p-5 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5">
         <p class="text-xs text-text-muted font-medium mb-2">CHECK-IN HARI INI</p>
         <p class="font-display text-2xl font-semibold tabular-nums">
             {{ number_format($metrics['today_checkins']) }}
@@ -43,7 +43,7 @@
         <p class="text-xs text-text-muted mt-1">Jadwal kedatangan tamu</p>
     </div>
 
-    <div class="bg-surface border border-line rounded-[10px] p-5 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5">
         <p class="text-xs text-text-muted font-medium mb-2">RESERVASI AKTIF</p>
         <p class="font-display text-2xl font-semibold tabular-nums">
             {{ number_format($metrics['active_reservations']) }}
@@ -51,15 +51,15 @@
         <p class="text-xs text-text-muted mt-1">Reservasi berjalan</p>
     </div>
 
-    <div class="bg-surface border border-line rounded-[10px] p-5 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5">
         <p class="text-xs text-text-muted font-medium mb-2">PEMBATALAN PENDING</p>
-        <p class="font-display text-2xl font-semibold tabular-nums {{ $metrics['pending_cancellations'] > 0 ? 'text-amber-700' : '' }}">
+        <p class="font-display text-2xl font-semibold tabular-nums {{ $metrics['pending_cancellations'] > 0 ? 'text-unpaid-fg' : '' }}">
             {{ number_format($metrics['pending_cancellations']) }}
         </p>
         <p class="text-xs text-text-muted mt-1">Menunggu keputusan staf</p>
     </div>
 
-    <div class="bg-surface border border-line rounded-[10px] p-5 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5">
         <p class="text-xs text-text-muted font-medium mb-2">TOTAL TIPE KAMAR</p>
         <p class="font-display text-2xl font-semibold tabular-nums">
             {{ number_format($metrics['total_rooms']) }}
@@ -70,20 +70,20 @@
 
 {{-- Ringkasan pendapatan --}}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-    <div class="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5 sm:p-6">
         <p class="text-xs text-text-muted font-medium mb-2">TOTAL PENDAPATAN BERSIH</p>
         <p class="font-display text-2xl sm:text-3xl font-semibold tabular-nums">
-            Rp{{ number_format($metrics['total_revenue'], 0, ',', '.') }}
+            Rp {{ number_format($metrics['total_revenue'], 0, ',', '.') }}
         </p>
         <p class="text-xs text-text-muted mt-2">
             Pendapatan setelah dikurangi refund yang disetujui
         </p>
     </div>
 
-    <div class="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-sm">
+    <div class="bg-surface border border-line rounded-[10px] p-5 sm:p-6">
         <p class="text-xs text-text-muted font-medium mb-2">PENDAPATAN BULAN INI</p>
         <p class="font-display text-2xl sm:text-3xl font-semibold tabular-nums">
-            Rp{{ number_format($metrics['monthly_revenue'], 0, ',', '.') }}
+            Rp {{ number_format($metrics['monthly_revenue'], 0, ',', '.') }}
         </p>
         <p class="text-xs text-text-muted mt-2">
             Perhitungan pendapatan bersih pada bulan berjalan
@@ -92,7 +92,7 @@
 </div>
 
 {{-- Pemakaian unit saat ini --}}
-<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-6 shadow-sm mb-8">
+<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-6 mb-8">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
             <h2 class="font-semibold text-lg">Pemakaian Unit Kamar</h2>
@@ -108,7 +108,7 @@
 
     <div class="w-full h-3 rounded-full bg-sunken overflow-hidden">
         <div
-            class="h-full rounded-full bg-emerald-600"
+            class="h-full rounded-full bg-pine-700"
             style="width: {{ min(100, max(0, $metrics['occupancy_rate'])) }}%"
         ></div>
     </div>
@@ -119,7 +119,7 @@
 </section>
 
 {{-- Grafik tren penyewaan --}}
-<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 shadow-sm mb-8">
+<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 mb-8">
     <div class="mb-6">
         <h2 class="font-semibold text-lg">Tren Penyewaan</h2>
         <p class="text-xs text-text-muted mt-1">
@@ -139,7 +139,7 @@
 
                 <div class="w-full h-3 rounded-full bg-sunken overflow-hidden">
                     <div
-                        class="h-full rounded-full bg-emerald-600"
+                        class="h-full rounded-full bg-pine-700"
                         style="width: {{ min(100, ($period['rentals'] / $maxRentals) * 100) }}%"
                     ></div>
                 </div>
@@ -149,7 +149,7 @@
 </section>
 
 {{-- Rasio pembatalan dan okupansi per bulan --}}
-<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 shadow-sm mb-8">
+<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 mb-8">
     <div class="mb-6">
         <h2 class="font-semibold text-lg">Evaluasi Operasional Bulanan</h2>
         <p class="text-xs text-text-muted mt-1">
@@ -158,7 +158,7 @@
     </div>
 
     <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse min-w-[420px]">
+        <table class="w-full text-left text-xs border-collapse">
             <thead>
                 <tr class="border-b border-line text-text-muted uppercase text-[11px]">
                     <th class="py-3 px-3">Bulan</th>
@@ -185,7 +185,7 @@
 </section>
 
 {{-- Transaksi terbaru --}}
-<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 shadow-sm">
+<section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7">
     <div class="mb-5">
         <h2 class="font-semibold text-lg">Aktivitas Reservasi Terkini</h2>
         <p class="text-xs text-text-muted mt-1">
@@ -198,8 +198,24 @@
             Belum ada data reservasi tercatat di sistem.
         </div>
     @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[650px]">
+        <div class="md:hidden space-y-3">
+            @foreach ($recentBookings as $booking)
+                <article class="border border-line rounded-[10px] p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs font-semibold">{{ $booking->booking_code }}</span>
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sunken">
+                            {{ $statusLabels[$booking->status] ?? ucfirst($booking->status) }}
+                        </span>
+                    </div>
+                    <p class="text-sm font-semibold">{{ $booking->guest_name }}</p>
+                    <p class="text-xs text-text-muted">{{ $booking->room_name }} · Check-in {{ $booking->check_in_date->format('d-m-Y') }}</p>
+                    <p class="text-sm font-semibold tabular-nums text-pine-700">Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}</p>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="border-b border-line text-text-muted uppercase text-[11px]">
                         <th class="py-3 px-3">Kode Booking</th>
@@ -231,11 +247,11 @@
                             </td>
 
                             <td class="py-3 px-3 tabular-nums whitespace-nowrap">
-                                Rp{{ number_format((float) $booking->total_amount, 0, ',', '.') }}
+                                Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}
                             </td>
 
                             <td class="py-3 px-3">
-                                <span class="inline-block px-2 py-1 rounded text-[11px] font-semibold bg-sunken">
+                                <span class="inline-block px-2 py-1 rounded-full text-[11px] font-semibold bg-sunken">
                                     {{ $statusLabels[$booking->status] ?? ucfirst($booking->status) }}
                                 </span>
                             </td>

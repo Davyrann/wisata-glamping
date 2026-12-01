@@ -12,6 +12,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
+/**
+ * Menampilkan dashboard operasional, metrik pendapatan, dan performa 6 bulan untuk Staff.
+ */
 class DashboardController extends Controller
 {
     /**
@@ -58,11 +61,11 @@ class DashboardController extends Controller
             'total_stock' => $totalStock,
         ];
 
-        // Kamar yang sedang digunakan hari ini.
-        $occupiedUnits = Booking::whereIn('status', $activeStatuses)
+        // Kamar yang sedang digunakan hari ini (menghitung total unit per booking).
+        $occupiedUnits = (int) Booking::whereIn('status', $activeStatuses)
             ->whereDate('check_in_date', '<=', $today)
             ->whereDate('check_out_date', '>', $today)
-            ->count();
+            ->sum('quantity');
 
         $metrics['occupied_units'] = $occupiedUnits;
 
@@ -91,21 +94,29 @@ class DashboardController extends Controller
             $grossRevenue - $totalRefunds
         );
 
-        // Pendapatan bersih pada bulan berjalan.
+        // Pendapatan bersih pada bulan berjalan (konversi ke UTC sesuai penyimpanan created_at/reviewed_at).
         $monthStart = now('Asia/Jakarta')->startOfMonth();
         $nextMonth = $monthStart->copy()->addMonth();
+        $monthStartUtc = $monthStart->copy()->utc();
+        $nextMonthUtc = $nextMonth->copy()->utc();
 
         $monthlyGrossRevenue = (float) (clone $paidBookings)
-            ->where('created_at', '>=', $monthStart)
-            ->where('created_at', '<', $nextMonth)
+            ->where('created_at', '>=', $monthStartUtc)
+            ->where('created_at', '<', $nextMonthUtc)
             ->sum('total_amount');
 
-        $monthlyRefunds = (float) CancellationRequest::where(
-            'status',
-            'approved'
-        )
-            ->where('created_at', '>=', $monthStart)
-            ->where('created_at', '<', $nextMonth)
+        $monthlyRefunds = (float) CancellationRequest::where('status', 'approved')
+            ->where(function ($query) use ($monthStartUtc, $nextMonthUtc): void {
+                $query->where(function ($reviewed) use ($monthStartUtc, $nextMonthUtc): void {
+                    $reviewed->whereNotNull('reviewed_at')
+                        ->where('reviewed_at', '>=', $monthStartUtc)
+                        ->where('reviewed_at', '<', $nextMonthUtc);
+                })->orWhere(function ($fallback) use ($monthStartUtc, $nextMonthUtc): void {
+                    $fallback->whereNull('reviewed_at')
+                        ->where('created_at', '>=', $monthStartUtc)
+                        ->where('created_at', '<', $nextMonthUtc);
+                });
+            })
             ->sum('refund_amount');
 
         $metrics['monthly_revenue'] = max(
@@ -121,6 +132,8 @@ class DashboardController extends Controller
                     ->subMonths($monthsAgo);
 
                 $periodEnd = $period->copy()->addMonth();
+                $periodUtc = $period->copy()->utc();
+                $periodEndUtc = $periodEnd->copy()->utc();
 
                 $startDate = $period->toDateString();
                 $endDate = $periodEnd->toDateString();
@@ -132,20 +145,13 @@ class DashboardController extends Controller
                     ->count();
 
                 // Rasio pembatalan terhadap seluruh booking yang dibuat.
-                $totalBookings = Booking::where(
-                    'created_at',
-                    '>=',
-                    $period
-                )
-                    ->where('created_at', '<', $periodEnd)
+                $totalBookings = Booking::where('created_at', '>=', $periodUtc)
+                    ->where('created_at', '<', $periodEndUtc)
                     ->count();
 
-                $cancelledBookings = Booking::where(
-                    'status',
-                    'cancelled'
-                )
-                    ->where('created_at', '>=', $period)
-                    ->where('created_at', '<', $periodEnd)
+                $cancelledBookings = Booking::where('status', 'cancelled')
+                    ->where('created_at', '>=', $periodUtc)
+                    ->where('created_at', '<', $periodEndUtc)
                     ->count();
 
                 $cancellationRate = $totalBookings > 0
@@ -157,36 +163,33 @@ class DashboardController extends Controller
 
                 // Mengambil booking yang rentang menginapnya bersinggungan
                 // dengan bulan yang sedang dihitung.
-                $overlappingBookings = Booking::whereIn(
-                    'status',
-                    [
-                        'confirmed',
-                        'cancellation_requested',
-                        'checked_in',
-                        'completed',
-                    ]
-                )
+                $overlappingBookings = Booking::whereIn('status', $paidStatuses)
                     ->whereDate('check_in_date', '<', $endDate)
                     ->whereDate('check_out_date', '>', $startDate)
-                    ->get(['check_in_date', 'check_out_date']);
+                    ->get(['check_in_date', 'check_out_date', 'quantity']);
 
-                // Menghitung total malam unit kamar yang terpakai.
+                // Hitung unit-malam terpakai dengan menyamakan timezone batas bulan ke cast date model.
                 $bookedNights = 0;
 
                 foreach ($overlappingBookings as $booking) {
-                    $overlapStart = $booking->check_in_date
-                        ->greaterThan($period)
-                        ? $booking->check_in_date->copy()
-                        : $period->copy();
+                    $checkIn = $booking->check_in_date->copy()->startOfDay();
+                    $checkOut = $booking->check_out_date->copy()->startOfDay();
+                    $dateTimezone = $checkIn->getTimezone();
 
-                    $overlapEnd = $booking->check_out_date
-                        ->lessThan($periodEnd)
-                        ? $booking->check_out_date->copy()
-                        : $periodEnd->copy();
+                    $monthDateStart = Carbon::parse($startDate, $dateTimezone)->startOfDay();
+                    $monthDateEnd = Carbon::parse($endDate, $dateTimezone)->startOfDay();
 
-                    $bookedNights += (int) $overlapStart->diffInDays(
-                        $overlapEnd
-                    );
+                    $overlapStart = $checkIn->greaterThan($monthDateStart)
+                        ? $checkIn
+                        : $monthDateStart;
+
+                    $overlapEnd = $checkOut->lessThan($monthDateEnd)
+                        ? $checkOut
+                        : $monthDateEnd;
+
+                    if ($overlapEnd->greaterThan($overlapStart)) {
+                        $bookedNights += (int) round($overlapStart->diffInDays($overlapEnd)) * max(1, (int) $booking->quantity);
+                    }
                 }
 
                 $availableNights = $totalStock * $period->daysInMonth;
@@ -199,7 +202,7 @@ class DashboardController extends Controller
                     : 0;
 
                 return [
-                    'label' => $period->translatedFormat('M Y'),
+                    'label' => $period->copy()->locale('id')->translatedFormat('M Y'),
                     'rentals' => $rentalCount,
                     'cancellation_rate' => $cancellationRate,
                     'occupancy_rate' => $occupancyRate,

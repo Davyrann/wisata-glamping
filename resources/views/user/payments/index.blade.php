@@ -17,7 +17,7 @@
                 <span class="text-xs font-mono font-semibold text-text-muted">{{ $booking->booking_code }}</span>
                 <h2 class="font-display font-semibold text-xl mt-1">{{ $booking->room_name }}</h2>
                 <p class="text-xs text-text-muted mt-1 tabular-nums">
-                    Jadwal: {{ $booking->check_in_date }} sampai {{ $booking->check_out_date }} ({{ $booking->duration_nights }} malam)
+                    Jadwal: {{ $booking->check_in_date }} sampai {{ $booking->check_out_date }} ({{ $booking->duration_nights }} malam · {{ max(1, (int) ($booking->quantity ?? 1)) }} unit)
                 </p>
             </div>
             <div class="text-right">
@@ -43,7 +43,11 @@
                     Simulasikan Bayar Berhasil
                 </button>
             </form>
-            <form method="POST" action="{{ route('dashboard.bookings.discard', $booking->booking_code) }}" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan yang belum dibayar ini?')">
+            <form method="POST" action="{{ route('dashboard.bookings.discard', $booking->booking_code) }}"
+                  data-confirm="Apakah Anda yakin ingin membatalkan pesanan yang belum dibayar ini?"
+                  data-confirm-title="Batalkan Pesanan"
+                  data-confirm-label="Ya, Batalkan"
+                  data-confirm-tone="danger">
                 @csrf
                 <button type="submit" class="min-h-10 px-5 border border-line-strong hover:bg-sunken rounded-md font-semibold text-xs transition-colors">
                     Batalkan Pesanan

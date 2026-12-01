@@ -26,11 +26,11 @@ Aplikasi penyedia wisata Glamping (Glamour Camping) berbasis web fullstack, digu
 1. **Beranda & Informasi**:
    - Ringkasan paket glamping unggulan, fasilitas, tata cara reservasi, kontak, dan tautan artikel.
 2. **Katalog & Pemesanan Kamar Glamping**:
-   - Memilih 1 paket/kamar glamping (misal: *Deluxe Safari Tent*, *Family Glamping Dome*, *Romantic Cabin Forest*).
+   - Memilih paket/kamar glamping (misal: *Deluxe Safari Tent*, *Family Glamping Dome*, *Romantic Cabin Forest*) beserta **jumlah unit** yang dipesan.
    - Menentukan tanggal *check-in* (mulai pukul 14.00 WIB) dan tanggal *check-out* (selesai pukul 12.00 WIB). Durasi sewa dihitung per malam.
    - Mengisi data kontak (nama, email, telepon).
    - Opsi tambahan: **Asuransi Pembatalan** (flat Rp 25.000, opsional).
-   - Validasi ketersediaan stok unit kamar glamping secara *real-time* per rentang tanggal.
+   - Validasi ketersediaan stok unit kamar glamping secara *real-time* per rentang tanggal terhadap jumlah unit yang dipesan.
 3. **Pembayaran Sandbox (Simulasi Dummy)**:
    - Status awal reservasi: `unpaid`.
    - Menampilkan instruksi pembayaran QRIS dummy sederhana.
@@ -61,8 +61,8 @@ Aplikasi penyedia wisata Glamping (Glamour Camping) berbasis web fullstack, digu
    - Tombol **Check-out**: status berubah dari `checked_in` $\rightarrow$ `completed`. Stok kamar kembali tersedia.
 3. **Manajemen Pembatalan**:
    - Memeriksa permohonan pembatalan dari user beserta alasannya.
-   - Tombol **Setujui (Approve)**: status booking menjadi `cancelled`, stok kamar dilepas kembali, dan sistem mencatat nominal refund administratif.
-   - Tombol **Tolak (Reject)**: status permohonan menjadi `rejected`, booking tetap berstatus `confirmed`.
+   - Tombol **Setujui (Approve)**: status booking menjadi `cancelled`, stok kamar dilepas kembali, serta sistem mencatat nominal refund dan catatan administrasi/refund (`admin_note`).
+   - Tombol **Tolak (Reject)**: status permohonan menjadi `rejected` (disertai catatan administrasi bila perlu), booking tetap berstatus `confirmed`.
 4. **CRUD Inventori Kamar Glamping**:
    - Kelola tipe/kamar glamping (nama kamar, kategori, deskripsi, stok total, tarif per malam, dan upload foto).
 5. **CRUD Artikel**:
@@ -80,8 +80,8 @@ Aplikasi penyedia wisata Glamping (Glamour Camping) berbasis web fullstack, digu
 # Aturan Bisnis & Logika Finansial (Khusus Kelas B)
 
 ### 1. Struktur Biaya Reservasi
-Total biaya sewa dihitung per malam:
-$$\text{Total Bayar} = (\text{Tarif Kamar Glamping} \times \text{Jumlah Malam}) + \text{Premi Asuransi (jika dipilih)}$$
+Total biaya sewa dihitung per malam dan per unit:
+$$\text{Total Bayar} = (\text{Tarif Kamar Glamping} \times \text{Jumlah Malam} \times \text{Jumlah Unit}) + \text{Premi Asuransi (jika dipilih)}$$
 
 - **Durasi Sewa**: Dihitung per malam (Check-in 14.00 WIB, Check-out 12.00 WIB).
 - **Asuransi Pembatalan (Opsional)**: Flat **Rp 25.000** per transaksi booking.
@@ -131,14 +131,14 @@ Struktur tabel dirancang seringkas mungkin untuk menjaga integritas data dan men
 3. **`bookings`**:
    - `id`, `booking_code` (misal: `GLAMP-XXXX`), `user_id`, `room_id`.
    - `guest_name`, `guest_email`, `guest_phone`.
-   - `check_in_date`, `check_out_date`, `duration_nights`.
+   - `check_in_date`, `check_out_date`, `duration_nights`, `quantity`.
    - `room_price`, `has_insurance` (boolean), `insurance_fee`, `total_amount`.
-   - `status` (`unpaid`, `confirmed`, `checked_in`, `completed`, `cancelled`).
+   - `status` (`unpaid`, `confirmed`, `cancellation_requested`, `checked_in`, `completed`, `cancelled`).
    - timestamps.
 4. **`cancellation_requests`**:
    - `id`, `booking_id`, `user_id`, `reason`.
    - `refund_percentage`, `refund_amount`.
-   - `status` (`pending`, `approved`, `rejected`), `reviewed_by`, `reviewed_at`, timestamps.
+   - `status` (`pending`, `approved`, `rejected`), `admin_note`, `reviewed_by`, `reviewed_at`, timestamps.
 5. **`articles`**:
    - `id`, `title`, `slug`, `content`, `thumbnail_path`, `author_id`, timestamps.
 6. **`activity_logs`**:
@@ -152,5 +152,6 @@ Struktur tabel dirancang seringkas mungkin untuk menjaga integritas data dan men
    - Pengecekan ketersediaan stok menggunakan query rentang tanggal yang bersih (`check_in_date` s/d `check_out_date`).
    - Transaksi database diapit `DB::transaction()` untuk mencegah inkonsistensi status.
 3. **Anti-Slop Clean Design**: UI minimalis, kontras warna yang nyaman, tipografi teratur, tanpa animasi berat atau dekorasi berlebihan.
-4. **Dokumentasi Kode**: Setiap method controller dan model memiliki PHPDoc singkat yang jelas.
-5. **Testing Wajib (Pest)**: Semua alur krusial (booking, kalkulasi asuransi refund, approval pembatalan, check-in/out) diverifikasi melalui Feature Test.
+4. **Keamanan Dasar**: Password wajib di-hash, seluruh input divalidasi di sisi server, serta rute operasional/administratif dilindungi middleware `auth` dan `role` (`user`, `staff`, `admin`).
+5. **Dokumentasi Kode**: Setiap method controller dan model memiliki PHPDoc singkat yang jelas.
+6. **Testing Wajib (Pest)**: Semua alur krusial (booking, kalkulasi asuransi refund, approval pembatalan, check-in/out) diverifikasi melalui Feature Test.

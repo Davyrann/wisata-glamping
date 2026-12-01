@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $check_in_date
  * @property Carbon $check_out_date
  * @property int $duration_nights
+ * @property int $quantity
  * @property float $room_price
  * @property bool $has_insurance
  * @property float $insurance_fee
@@ -53,6 +54,7 @@ class Booking extends Model
         'check_in_date',
         'check_out_date',
         'duration_nights',
+        'quantity',
         'room_price',
         'has_insurance',
         'insurance_fee',
@@ -72,6 +74,7 @@ class Booking extends Model
             'check_in_date' => 'date',
             'check_out_date' => 'date',
             'duration_nights' => 'integer',
+            'quantity' => 'integer',
             'room_price' => 'decimal:2',
             'has_insurance' => 'boolean',
             'insurance_fee' => 'decimal:2',
@@ -147,9 +150,30 @@ class Booking extends Model
     }
 
     /**
+     * Hitung total unit kamar yang sedang terpakai pada rentang tanggal tertentu.
+     *
+     * @param  list<string>  $statuses
+     */
+    public static function occupiedUnitsForRoom(
+        int $roomId,
+        string $checkInDate,
+        string $checkOutDate,
+        array $statuses,
+        ?int $excludeBookingId = null
+    ): int {
+        return (int) static::query()
+            ->where('room_id', $roomId)
+            ->when($excludeBookingId !== null, fn (Builder $query) => $query->where('id', '!=', $excludeBookingId))
+            ->whereIn('status', $statuses)
+            ->where('check_in_date', '<', $checkOutDate)
+            ->where('check_out_date', '>', $checkInDate)
+            ->sum('quantity');
+    }
+
+    /**
      * Scope untuk menyaring reservasi berdasarkan tab navigasi.
      *
-     * @param Builder<Booking> $query
+     * @param  Builder<Booking>  $query
      * @return Builder<Booking>
      */
     public function scopeInTab(Builder $query, string $tab, string $today): Builder

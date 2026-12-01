@@ -18,24 +18,6 @@
     </p>
 </div>
 
-{{-- Notifikasi --}}
-@if (session('success'))
-    <div class="mb-5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if ($errors->any())
-    <div class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-        <p class="font-semibold mb-1">Proses belum berhasil:</p>
-        <ul class="list-disc pl-5">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
 {{-- Form pencarian --}}
 <section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 mb-6">
     <h2 class="font-semibold text-lg mb-1">Cari Reservasi</h2>
@@ -49,7 +31,7 @@
             type="text"
             name="booking_code"
             value="{{ $bookingCode }}"
-            placeholder="Contoh: ATARA-2026-0001"
+            placeholder="Contoh: GLAMP-ABCD12"
             required
             class="flex-1 min-h-11 rounded-md border border-line-strong bg-paper px-4 text-sm focus:outline-none focus:ring-2 focus:ring-pine-700"
         >
@@ -146,7 +128,9 @@
                     <form
                         method="POST"
                         action="{{ route('staff.checkin.process', $booking) }}"
-                        onsubmit="return confirm('Apakah Anda yakin ingin memproses check-in tamu ini?')">
+                        data-confirm="Apakah Anda yakin ingin memproses check-in tamu ini?"
+                        data-confirm-title="Konfirmasi Check-in"
+                        data-confirm-label="Proses Check-in">
                         @csrf
 
                         <button
@@ -166,7 +150,9 @@
                     <form
                         method="POST"
                         action="{{ route('staff.checkout.process', $booking) }}"
-                        onsubmit="return confirm('Pastikan semua checklist telah diperiksa. Lanjutkan check-out?')">
+                        data-confirm="Pastikan semua checklist telah diperiksa. Lanjutkan check-out?"
+                        data-confirm-title="Konfirmasi Check-out"
+                        data-confirm-label="Proses Check-out">
                         @csrf
 
                         <div class="space-y-4 mb-6">
@@ -259,10 +245,111 @@
             </div>
         </section>
     @else
-        <div class="rounded-md border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+        <div class="rounded-md border border-unpaid-fg/25 bg-unpaid-bg p-5 text-sm text-unpaid-fg mb-6">
             Reservasi dengan kode <strong>{{ $bookingCode }}</strong> tidak ditemukan.
             Periksa kembali kode booking yang dimasukkan.
         </div>
     @endif
 @endif
+
+{{-- Daftar booking operasional --}}
+@php
+    $statusBadges = [
+        'unpaid' => ['Belum Dibayar', 'bg-unpaid-bg text-unpaid-fg'],
+        'confirmed' => ['Dikonfirmasi', 'bg-confirmed-bg text-confirmed-fg'],
+        'cancellation_requested' => ['Ajukan Batal', 'bg-unpaid-bg text-unpaid-fg'],
+        'checked_in' => ['Check-in', 'bg-checkedin-bg text-checkedin-fg'],
+        'completed' => ['Selesai', 'bg-completed-bg text-completed-fg'],
+        'cancelled' => ['Dibatalkan', 'bg-cancelled-bg text-cancelled-fg'],
+    ];
+@endphp
+
+<section class="mt-6 bg-surface border border-line rounded-[10px] overflow-hidden">
+    <div class="p-5 border-b border-line">
+        <h2 class="font-semibold text-base">Daftar Booking</h2>
+        <p class="text-xs text-text-muted mt-1">
+            Total {{ $bookings->total() }} reservasi. Booking siap check-in dan check-out diprioritaskan di atas.
+        </p>
+    </div>
+
+    @if ($bookings->isEmpty())
+        <div class="p-8 text-center text-sm text-text-muted">
+            Belum ada reservasi tercatat.
+        </div>
+    @else
+        <div class="md:hidden divide-y divide-line">
+            @foreach ($bookings as $item)
+                @php
+                    [$statusLabel, $badgeClass] = $statusBadges[$item->status] ?? [$item->status, 'bg-sunken text-text-muted'];
+                @endphp
+                <article class="p-4 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-mono text-xs font-semibold">{{ $item->booking_code }}</p>
+                            <p class="font-semibold text-sm mt-0.5">{{ $item->guest_name }}</p>
+                        </div>
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 {{ $badgeClass }}">
+                            {{ $statusLabel }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-text-muted">
+                        {{ $item->room?->name ?? '-' }} · {{ $item->check_in_date->format('d/m/Y') }} - {{ $item->check_out_date->format('d/m/Y') }}
+                    </p>
+                    <a href="{{ route('staff.checkin.index', ['booking_code' => $item->booking_code]) }}"
+                       class="inline-flex w-full items-center justify-center min-h-11 rounded-md border border-line-strong hover:bg-sunken text-xs font-semibold">
+                        Pilih Booking
+                    </a>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-sunken text-text-muted text-xs uppercase">
+                    <tr>
+                        <th class="px-5 py-3.5 font-semibold">Kode Booking</th>
+                        <th class="px-5 py-3.5 font-semibold">Tamu</th>
+                        <th class="px-5 py-3.5 font-semibold">Kamar</th>
+                        <th class="px-5 py-3.5 font-semibold">Jadwal Menginap</th>
+                        <th class="px-5 py-3.5 font-semibold">Status</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach ($bookings as $item)
+                        @php
+                            [$statusLabel, $badgeClass] = $statusBadges[$item->status] ?? [$item->status, 'bg-sunken text-text-muted'];
+                        @endphp
+                        <tr>
+                            <td class="px-5 py-3.5 font-mono text-xs font-semibold">{{ $item->booking_code }}</td>
+                            <td class="px-5 py-3.5">
+                                <p class="font-medium">{{ $item->guest_name }}</p>
+                                <p class="text-xs text-text-muted">{{ $item->guest_phone }}</p>
+                            </td>
+                            <td class="px-5 py-3.5 text-text-muted">{{ $item->room?->name ?? '-' }}</td>
+                            <td class="px-5 py-3.5 text-xs text-text-muted tabular-nums whitespace-nowrap">
+                                {{ $item->check_in_date->format('d/m/Y') }} - {{ $item->check_out_date->format('d/m/Y') }}
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $badgeClass }}">
+                                    {{ $statusLabel }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right">
+                                <a href="{{ route('staff.checkin.index', ['booking_code' => $item->booking_code]) }}"
+                                   class="inline-flex items-center min-h-10 px-3.5 rounded-md border border-line-strong hover:bg-sunken text-xs font-semibold">
+                                    Pilih
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-5 border-t border-line">
+            {{ $bookings->links() }}
+        </div>
+    @endif
+</section>
 @endsection

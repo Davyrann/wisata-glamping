@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int $refund_percentage
  * @property float $refund_amount
  * @property string $status
+ * @property string|null $admin_note
  * @property int|null $reviewed_by
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $created_at
@@ -38,6 +39,7 @@ class CancellationRequest extends Model
         'refund_percentage',
         'refund_amount',
         'status',
+        'admin_note',
         'reviewed_by',
         'reviewed_at',
     ];

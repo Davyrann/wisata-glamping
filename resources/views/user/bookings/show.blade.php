@@ -16,7 +16,8 @@
     $status = $statusMap[$booking->status] ?? ['Status belum diketahui', 'bg-sunken text-text-muted', 0];
     $fromDate = \Illuminate\Support\Carbon::parse($booking->check_in_date)->locale('id');
     $toDate = \Illuminate\Support\Carbon::parse($booking->check_out_date)->locale('id');
-    $roomSubtotal = (float) $booking->room_price * (int) $booking->duration_nights;
+    $units = max(1, (int) ($booking->quantity ?? 1));
+    $roomSubtotal = (float) $booking->room_price * (int) $booking->duration_nights * $units;
 @endphp
 
 <a href="{{ route('dashboard.bookings') }}" class="text-xs font-semibold text-pine-700 hover:underline inline-flex items-center gap-1 mb-5">
@@ -70,6 +71,10 @@
                     <dd class="font-semibold mt-1">{{ $booking->duration_nights }} malam</dd>
                 </div>
                 <div>
+                    <dt class="text-text-muted">Jumlah unit</dt>
+                    <dd class="font-semibold mt-1">{{ $units }} unit</dd>
+                </div>
+                <div>
                     <dt class="text-text-muted">Kategori kamar</dt>
                     <dd class="font-semibold mt-1">{{ $booking->room_category }}</dd>
                 </div>
@@ -109,7 +114,7 @@
         <h2 class="font-semibold text-base mb-4">Rincian Biaya</h2>
         <dl class="text-xs sm:text-sm space-y-3 tabular-nums">
             <div class="flex justify-between gap-3">
-                <dt>Tarif sewa ({{ $booking->duration_nights }} malam)</dt>
+                <dt>Tarif sewa ({{ $booking->duration_nights }} malam × {{ $units }} unit)</dt>
                 <dd class="font-semibold whitespace-nowrap">Rp {{ number_format($roomSubtotal, 0, ',', '.') }}</dd>
             </div>
             <div class="flex justify-between gap-3">
@@ -147,6 +152,9 @@
                     <p>Status permohonan: <strong class="uppercase text-pine-700 font-semibold">{{ $cancellation->status }}</strong></p>
                     <p class="text-text-muted">Alasan: {{ $cancellation->reason }}</p>
                     <p class="font-semibold">Estimasi refund: {{ $cancellation->refund_percentage }}% (Rp {{ number_format((float) $cancellation->refund_amount, 0, ',', '.') }})</p>
+                    @if ($cancellation->admin_note)
+                        <p class="text-text"><strong>Catatan staf:</strong> {{ $cancellation->admin_note }}</p>
+                    @endif
                     @if ($cancellation->status === 'pending')
                         <p class="text-[11px] text-text-muted mt-1">Menunggu peninjauan dan persetujuan staf operasional.</p>
                     @endif

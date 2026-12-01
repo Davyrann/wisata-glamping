@@ -13,6 +13,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola verifikasi kedatangan tamu (check-in) dan serah terima kamar (check-out) oleh Staff.
+ */
 class CheckInOutController extends Controller
 {
     /**
@@ -20,7 +23,7 @@ class CheckInOutController extends Controller
      */
     public function index(Request $request): View
     {
-        $bookingCode = trim((string) $request->query('booking_code', ''));
+        $bookingCode = strtoupper(trim((string) $request->query('booking_code', '')));
 
         $booking = $bookingCode !== ''
             ? Booking::with('room')
@@ -28,11 +31,18 @@ class CheckInOutController extends Controller
                 ->first()
             : null;
 
-        return view('staff.checkin.index', compact('booking', 'bookingCode'));
+        $bookings = Booking::with('room')
+            ->orderByRaw("CASE status WHEN 'checked_in' THEN 1 WHEN 'confirmed' THEN 2 ELSE 3 END")
+            ->orderBy('check_in_date')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('staff.checkin.index', compact('booking', 'bookingCode', 'bookings'));
     }
 
     /**
-     * Memproses check-in mulai pukul 14.00 WIB pada tanggal reservasi.
+     * Memproses check-in mulai pukul 14.00 WIB pada tanggal reservasi hingga sebelum tanggal check-out.
      */
     public function checkIn(Request $request, Booking $booking): RedirectResponse
     {
@@ -49,14 +59,23 @@ class CheckInOutController extends Controller
             }
 
             $now = now('Asia/Jakarta');
+            $today = $now->toDateString();
+            $checkInDate = $lockedBooking->check_in_date->toDateString();
+            $checkOutDate = $lockedBooking->check_out_date->toDateString();
 
-            if ($lockedBooking->check_in_date->toDateString() !== $now->toDateString()) {
+            if ($today < $checkInDate) {
                 throw ValidationException::withMessages([
-                    'booking' => 'Check-in hanya dapat dilakukan pada tanggal check-in yang terdaftar.',
+                    'booking' => 'Check-in hanya dapat dilakukan mulai tanggal check-in yang terdaftar.',
                 ]);
             }
 
-            if ($now->format('H:i:s') < '14:00:00') {
+            if ($today >= $checkOutDate) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Periode menginap reservasi ini sudah berakhir.',
+                ]);
+            }
+
+            if ($today === $checkInDate && $now->format('H:i:s') < '14:00:00') {
                 throw ValidationException::withMessages([
                     'booking' => 'Check-in baru dapat dilakukan mulai pukul 14.00 WIB.',
                 ]);
@@ -79,7 +98,7 @@ class CheckInOutController extends Controller
     }
 
     /**
-     * Memproses check-out pada tanggal reservasi paling lambat pukul 12.00 WIB.
+     * Memproses check-out dan menyimpan checklist serah terima kamar.
      */
     public function checkOut(Request $request, Booking $booking): RedirectResponse
     {
@@ -108,18 +127,6 @@ class CheckInOutController extends Controller
             }
 
             $now = now('Asia/Jakarta');
-
-            if ($lockedBooking->check_out_date->toDateString() !== $now->toDateString()) {
-                throw ValidationException::withMessages([
-                    'booking' => 'Check-out hanya dapat dilakukan pada tanggal check-out yang terdaftar.',
-                ]);
-            }
-
-            if ($now->format('H:i:s') > '12:00:00') {
-                throw ValidationException::withMessages([
-                    'booking' => 'Batas waktu check-out adalah pukul 12.00 WIB.',
-                ]);
-            }
 
             $lockedBooking->update([
                 'status' => 'completed',

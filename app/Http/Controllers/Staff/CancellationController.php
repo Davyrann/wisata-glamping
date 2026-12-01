@@ -14,6 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola persetujuan dan penolakan permohonan pembatalan reservasi oleh Staff.
+ */
 class CancellationController extends Controller
 {
     /**
@@ -39,50 +42,15 @@ class CancellationController extends Controller
         Request $request,
         CancellationRequestModel $cancellationRequest
     ): RedirectResponse {
-        DB::transaction(function () use ($request, $cancellationRequest): void {
-            $lockedCancellation = CancellationRequestModel::query()
-                ->whereKey($cancellationRequest->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($lockedCancellation->status !== 'pending') {
-                throw ValidationException::withMessages([
-                    'cancellation' => 'Pengajuan ini sudah pernah diproses.',
-                ]);
-            }
-
-            $booking = Booking::query()
-                ->whereKey($lockedCancellation->booking_id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($booking->status !== 'cancellation_requested') {
-                throw ValidationException::withMessages([
-                    'cancellation' => 'Status reservasi tidak sesuai untuk persetujuan pembatalan.',
-                ]);
-            }
-
-            $lockedCancellation->update([
-                'status' => 'approved',
-                'reviewed_by' => $request->user()->id,
-                'reviewed_at' => now('Asia/Jakarta'),
-            ]);
-
-            $booking->update([
-                'status' => 'cancelled',
-            ]);
-
-            ActivityLog::record(
-                $request->user(),
-                'staff.cancellation_approved',
-                "Staff menyetujui pembatalan reservasi {$booking->booking_code}. Refund: Rp".number_format((float) $lockedCancellation->refund_amount, 0, ',', '.'),
-                $request
-            );
-        });
-
-        return redirect()
-            ->route('staff.cancellations.index')
-            ->with('success', 'Pengajuan pembatalan berhasil disetujui.');
+        return $this->reviewRequest(
+            $request,
+            $cancellationRequest,
+            decision: 'approved',
+            bookingStatus: 'cancelled',
+            logAction: 'staff.cancellation_approved',
+            errorMessage: 'Status reservasi tidak sesuai untuk persetujuan pembatalan.',
+            successMessage: 'Pengajuan pembatalan berhasil disetujui.'
+        );
     }
 
     /**
@@ -92,7 +60,45 @@ class CancellationController extends Controller
         Request $request,
         CancellationRequestModel $cancellationRequest
     ): RedirectResponse {
-        DB::transaction(function () use ($request, $cancellationRequest): void {
+        return $this->reviewRequest(
+            $request,
+            $cancellationRequest,
+            decision: 'rejected',
+            bookingStatus: 'confirmed',
+            logAction: 'staff.cancellation_rejected',
+            errorMessage: 'Status reservasi tidak sesuai untuk penolakan pembatalan.',
+            successMessage: 'Pengajuan pembatalan berhasil ditolak.'
+        );
+    }
+
+    /**
+     * Memproses keputusan staf (setujui/tolak) secara atomik beserta catatan administrasi.
+     */
+    private function reviewRequest(
+        Request $request,
+        CancellationRequestModel $cancellationRequest,
+        string $decision,
+        string $bookingStatus,
+        string $logAction,
+        string $errorMessage,
+        string $successMessage
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'admin_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $rawNote = isset($validated['admin_note']) ? trim($validated['admin_note']) : '';
+        $adminNote = $rawNote !== '' ? $rawNote : null;
+
+        DB::transaction(function () use (
+            $request,
+            $cancellationRequest,
+            $decision,
+            $bookingStatus,
+            $logAction,
+            $errorMessage,
+            $adminNote
+        ): void {
             $lockedCancellation = CancellationRequestModel::query()
                 ->whereKey($cancellationRequest->id)
                 ->lockForUpdate()
@@ -111,30 +117,39 @@ class CancellationController extends Controller
 
             if ($booking->status !== 'cancellation_requested') {
                 throw ValidationException::withMessages([
-                    'cancellation' => 'Status reservasi tidak sesuai untuk penolakan pembatalan.',
+                    'cancellation' => $errorMessage,
                 ]);
             }
 
             $lockedCancellation->update([
-                'status' => 'rejected',
+                'status' => $decision,
+                'admin_note' => $adminNote,
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now('Asia/Jakarta'),
             ]);
 
             $booking->update([
-                'status' => 'confirmed',
+                'status' => $bookingStatus,
             ]);
+
+            $logDescription = $decision === 'approved'
+                ? "Staff menyetujui pembatalan reservasi {$booking->booking_code}. Refund: Rp".number_format((float) $lockedCancellation->refund_amount, 0, ',', '.')
+                : "Staff menolak pembatalan reservasi {$booking->booking_code}.";
+
+            if ($adminNote !== null) {
+                $logDescription .= " Catatan: {$adminNote}";
+            }
 
             ActivityLog::record(
                 $request->user(),
-                'staff.cancellation_rejected',
-                "Staff menolak pembatalan reservasi {$booking->booking_code}.",
+                $logAction,
+                $logDescription,
                 $request
             );
         });
 
         return redirect()
             ->route('staff.cancellations.index')
-            ->with('success', 'Pengajuan pembatalan berhasil ditolak.');
+            ->with('success', $successMessage);
     }
 }

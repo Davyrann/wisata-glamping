@@ -35,7 +35,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach ($rooms as $room)
             @php
-                $image = $room->image_path ? asset($room->image_path) : asset('images/Camp_premium.jpg');
+                $image = $room->image_url;
             @endphp
             <article class="bg-surface border border-line hover:border-line-strong rounded-[10px] overflow-hidden flex flex-col transition-colors shadow-sm">
                 <div class="relative aspect-16/10 bg-sunken overflow-hidden">

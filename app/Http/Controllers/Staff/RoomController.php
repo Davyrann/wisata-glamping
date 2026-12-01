@@ -16,6 +16,9 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
+/**
+ * Mengelola inventori tipe/paket kamar glamping oleh Staff.
+ */
 class RoomController extends Controller
 {
     /**
@@ -156,7 +159,7 @@ class RoomController extends Controller
             throw $exception;
         }
 
-        if ($newImagePath !== null && $oldImagePath !== null) {
+        if ($newImagePath !== null && $oldImagePath !== null && str_starts_with($oldImagePath, 'rooms/')) {
             Storage::disk('public')->delete($oldImagePath);
         }
 
@@ -204,13 +207,13 @@ class RoomController extends Controller
             return true;
         });
 
-        if (!$deleted) {
+        if (! $deleted) {
             return redirect()
                 ->route('staff.rooms.index')
                 ->with('error', 'Kamar tidak dapat dihapus karena sudah memiliki riwayat booking. Ubah stok menjadi 0 untuk menonaktifkannya.');
         }
 
-        if ($imagePath !== null) {
+        if ($imagePath !== null && str_starts_with($imagePath, 'rooms/')) {
             Storage::disk('public')->delete($imagePath);
         }
 
@@ -237,6 +240,7 @@ class RoomController extends Controller
             ->get([
                 'check_in_date',
                 'check_out_date',
+                'quantity',
             ]);
 
         $events = [];
@@ -244,6 +248,7 @@ class RoomController extends Controller
         foreach ($bookings as $booking) {
             $checkIn = strtotime((string) $booking->check_in_date);
             $checkOut = strtotime((string) $booking->check_out_date);
+            $units = max(1, (int) $booking->quantity);
 
             if ($checkIn === false || $checkOut === false) {
                 continue;
@@ -251,12 +256,12 @@ class RoomController extends Controller
 
             $events[] = [
                 'date' => $checkIn,
-                'change' => 1,
+                'change' => $units,
             ];
 
             $events[] = [
                 'date' => $checkOut,
-                'change' => -1,
+                'change' => -$units,
             ];
         }
 

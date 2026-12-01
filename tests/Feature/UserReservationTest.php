@@ -145,3 +145,50 @@ test('checkout date must be after checkin date', function () {
 
     $response->assertSessionHasErrors('check_out_date');
 });
+
+test('user can reserve multiple units and refund scales by quantity', function () {
+    $user = User::where('email', 'user@demo.test')->first();
+    // Alpine Wooden Cabin has total_stock = 2, price_per_night = 650000
+    $room = DB::table('rooms')->where('name', 'Alpine Wooden Cabin')->first();
+
+    $checkIn = now('Asia/Jakarta')->addDays(6)->toDateString();
+    $checkOut = now('Asia/Jakarta')->addDays(8)->toDateString();
+
+    // Mencoba memesan 3 unit melebihi total_stock = 2 harus ditolak
+    $this->actingAs($user)->post(route('dashboard.rooms.reserve', $room->id), [
+        'guest_name' => 'Rombongan Tamu',
+        'guest_email' => 'user@demo.test',
+        'guest_phone' => '081234567890',
+        'check_in_date' => $checkIn,
+        'check_out_date' => $checkOut,
+        'quantity' => 3,
+        'has_insurance' => '1',
+    ])->assertSessionHasErrors('quantity');
+
+    // Memesan 2 unit untuk 2 malam dengan asuransi flat Rp 25.000
+    $this->actingAs($user)->post(route('dashboard.rooms.reserve', $room->id), [
+        'guest_name' => 'Rombongan Tamu',
+        'guest_email' => 'user@demo.test',
+        'guest_phone' => '081234567890',
+        'check_in_date' => $checkIn,
+        'check_out_date' => $checkOut,
+        'quantity' => 2,
+        'has_insurance' => '1',
+    ])->assertRedirect(route('dashboard.payments'));
+
+    $booking = DB::table('bookings')->where('user_id', $user->id)->latest('id')->first();
+    $expectedSubtotal = (float) $room->price_per_night * 2 * 2;
+
+    expect((int) $booking->quantity)->toBe(2)
+        ->and((float) $booking->total_amount)->toBe($expectedSubtotal + 25000.0);
+
+    // Bayar lalu ajukan pembatalan (> 3 hari sebelum check-in -> refund 100% dari subtotal kamar 2 unit)
+    $this->actingAs($user)->post(route('dashboard.bookings.pay', $booking->booking_code))->assertRedirect();
+    $this->actingAs($user)->post(route('dashboard.bookings.cancellation', $booking->booking_code), [
+        'reason' => 'Perjalanan rombongan ditunda ke bulan depan',
+    ])->assertRedirect();
+
+    $cancellation = DB::table('cancellation_requests')->where('booking_id', $booking->id)->first();
+    expect((int) $cancellation->refund_percentage)->toBe(100)
+        ->and((float) $cancellation->refund_amount)->toBe($expectedSubtotal);
+});

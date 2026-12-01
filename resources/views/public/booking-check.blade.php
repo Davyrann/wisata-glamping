@@ -88,8 +88,8 @@
 
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                             <div>
-                                <dt class="text-xs text-muted-stone">Tipe Kamar</dt>
-                                <dd class="font-semibold text-primary mt-0.5">{{ $booking->room?->name ?? '-' }}</dd>
+                                <dt class="text-xs text-muted-stone">Tipe Kamar &amp; Jumlah</dt>
+                                <dd class="font-semibold text-primary mt-0.5">{{ $booking->room?->name ?? '-' }} ({{ max(1, (int) ($booking->quantity ?? 1)) }} unit)</dd>
                             </div>
                             <div>
                                 <dt class="text-xs text-muted-stone">Nama Tamu</dt>
@@ -123,6 +123,7 @@
                                 'booking_code' => $booking->booking_code,
                                 'room_name' => $booking->room?->name ?? 'Kamar Glamping',
                                 'guest_name' => $booking->guest_name,
+                                'quantity' => $booking->quantity,
                                 'check_in_date' => $booking->check_in_date,
                                 'check_out_date' => $booking->check_out_date,
                             ];

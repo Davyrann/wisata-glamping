@@ -77,7 +77,11 @@
                 <div class="flex items-center gap-2 pt-2 border-t border-line">
                     <a href="{{ route('admin.users.edit', $account) }}" class="flex-1 inline-flex items-center justify-center min-h-11 px-3 rounded-md border border-line-strong bg-surface hover:bg-sunken text-xs font-semibold">Ubah</a>
                     @unless ($account->is(auth()->user()))
-                        <form method="POST" action="{{ route('admin.users.destroy', $account) }}" class="flex-1" onsubmit="return confirm(@js('Hapus akun '.$account->name.'? Tindakan ini tidak dapat dibatalkan.'))">
+                        <form method="POST" action="{{ route('admin.users.destroy', $account) }}" class="flex-1"
+                              data-confirm="{{ 'Hapus akun '.$account->name.'? Tindakan ini tidak dapat dibatalkan.' }}"
+                              data-confirm-title="Hapus Akun"
+                              data-confirm-label="Ya, Hapus"
+                              data-confirm-tone="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="w-full inline-flex items-center justify-center min-h-11 px-3 rounded-md border border-danger text-danger hover:bg-cancelled-bg text-xs font-semibold">Hapus</button>
@@ -119,7 +123,11 @@
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.users.edit', $account) }}" class="inline-flex items-center justify-center min-h-9 px-3 rounded-md border border-line-strong bg-surface hover:bg-sunken text-xs font-semibold">Ubah</a>
                                     @unless ($account->is(auth()->user()))
-                                        <form method="POST" action="{{ route('admin.users.destroy', $account) }}" onsubmit="return confirm(@js('Hapus akun '.$account->name.'? Tindakan ini tidak dapat dibatalkan.'))">
+                                        <form method="POST" action="{{ route('admin.users.destroy', $account) }}"
+                                              data-confirm="{{ 'Hapus akun '.$account->name.'? Tindakan ini tidak dapat dibatalkan.' }}"
+                                              data-confirm-title="Hapus Akun"
+                                              data-confirm-label="Ya, Hapus"
+                                              data-confirm-tone="danger">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex items-center justify-center min-h-9 px-3 rounded-md border border-danger text-danger hover:bg-cancelled-bg text-xs font-semibold">Hapus</button>

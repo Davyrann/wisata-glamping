@@ -24,14 +24,21 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request): View
     {
-        $revenueStatuses = ['confirmed', 'checked_in', 'completed'];
+        $paidStatuses = ['confirmed', 'cancellation_requested', 'checked_in', 'completed'];
+
+        $grossRevenue = (float) Booking::where(function ($query) use ($paidStatuses): void {
+            $query->whereIn('status', $paidStatuses)
+                ->orWhereHas('cancellationRequests', fn ($q) => $q->where('status', 'approved'));
+        })->sum('total_amount');
+
+        $approvedRefunds = (float) CancellationRequest::where('status', 'approved')->sum('refund_amount');
 
         $metrics = [
             'total_users' => User::where('role', 'user')->count(),
             'total_staff' => User::where('role', 'staff')->count(),
             'total_rooms' => Room::count(),
             'total_bookings' => Booking::count(),
-            'revenue' => (float) Booking::whereIn('status', $revenueStatuses)->sum('total_amount'),
+            'revenue' => max(0, $grossRevenue - $approvedRefunds),
             'pending_cancellations' => CancellationRequest::where('status', 'pending')->count(),
         ];
 

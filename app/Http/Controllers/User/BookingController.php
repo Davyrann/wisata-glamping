@@ -111,24 +111,34 @@ class BookingController extends Controller
             'guest_phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+() .-]*$/'],
             'check_in_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today],
             'check_out_date' => ['required', 'date_format:Y-m-d', 'after:check_in_date'],
+            'quantity' => ['nullable', 'integer', 'min:1'],
             'has_insurance' => ['nullable', 'boolean'],
         ]);
 
+        $quantity = (int) ($data['quantity'] ?? 1);
         $bookingCode = '';
 
-        DB::transaction(function () use ($request, $roomId, $data, &$bookingCode): void {
+        DB::transaction(function () use ($request, $roomId, $data, $quantity, &$bookingCode): void {
             $room = Room::where('id', $roomId)->lockForUpdate()->firstOrFail();
 
             // Validasi ketersediaan stok kamar pada rentang tanggal booking (concurrency lock)
-            $activeCount = Booking::where('room_id', $room->id)
-                ->whereIn('status', ['unpaid', 'confirmed', 'cancellation_requested', 'checked_in'])
-                ->where('check_in_date', '<', $data['check_out_date'])
-                ->where('check_out_date', '>', $data['check_in_date'])
-                ->count();
+            $occupiedUnits = Booking::occupiedUnitsForRoom(
+                $room->id,
+                $data['check_in_date'],
+                $data['check_out_date'],
+                ['unpaid', 'confirmed', 'cancellation_requested', 'checked_in']
+            );
+            $availableUnits = max(0, (int) $room->total_stock - $occupiedUnits);
 
-            if ($activeCount >= (int) $room->total_stock) {
+            if ($availableUnits === 0) {
                 throw ValidationException::withMessages([
                     'check_in_date' => 'Maaf, kamar '.$room->name.' sudah penuh pada rentang tanggal yang dipilih. Silakan pilih tanggal atau tipe kamar lain.',
+                ]);
+            }
+
+            if ($quantity > $availableUnits) {
+                throw ValidationException::withMessages([
+                    'quantity' => "Stok kamar {$room->name} hanya tersisa {$availableUnits} unit untuk rentang tanggal yang dipilih.",
                 ]);
             }
 
@@ -145,7 +155,7 @@ class BookingController extends Controller
             $roomPrice = (float) $room->price_per_night;
             $hasInsurance = $request->boolean('has_insurance');
             $insuranceFee = $hasInsurance ? 25000.00 : 0.00;
-            $totalAmount = ($roomPrice * $durationNights) + $insuranceFee;
+            $totalAmount = ($roomPrice * $durationNights * $quantity) + $insuranceFee;
 
             do {
                 $bookingCode = 'GLAMP-'.strtoupper(Str::random(6));
@@ -161,6 +171,7 @@ class BookingController extends Controller
                 'check_in_date' => $data['check_in_date'],
                 'check_out_date' => $data['check_out_date'],
                 'duration_nights' => $durationNights,
+                'quantity' => $quantity,
                 'room_price' => $roomPrice,
                 'has_insurance' => $hasInsurance,
                 'insurance_fee' => $insuranceFee,
@@ -248,15 +259,17 @@ class BookingController extends Controller
             // Validasi konkurensi stok kamar pada rentang tanggal pemesanan
             $room = Room::where('id', $booking->room_id)->lockForUpdate()->first();
             $totalStock = $room ? (int) $room->total_stock : 1;
+            $requestedUnits = max(1, (int) $booking->quantity);
 
-            $activeCount = Booking::where('room_id', $booking->room_id)
-                ->where('id', '!=', $booking->id)
-                ->whereIn('status', ['confirmed', 'checked_in'])
-                ->where('check_in_date', '<', $booking->check_out_date)
-                ->where('check_out_date', '>', $booking->check_in_date)
-                ->count();
+            $occupiedUnits = Booking::occupiedUnitsForRoom(
+                $booking->room_id,
+                $booking->check_in_date->toDateString(),
+                $booking->check_out_date->toDateString(),
+                ['confirmed', 'cancellation_requested', 'checked_in'],
+                $booking->id
+            );
 
-            if ($activeCount >= $totalStock) {
+            if ($occupiedUnits + $requestedUnits > $totalStock) {
                 throw ValidationException::withMessages([
                     'payment' => 'Unit kamar sudah habis terpesan pada tanggal ini. Hubungi staf atau pilih tanggal lain.',
                 ]);
@@ -334,7 +347,7 @@ class BookingController extends Controller
 
             $days = (int) $today->diffInDays($checkIn);
             $percent = $booking->has_insurance ? ($days > 3 ? 100 : 50) : 0;
-            $roomSubtotal = (float) $booking->room_price * (int) $booking->duration_nights;
+            $roomSubtotal = (float) $booking->room_price * (int) $booking->duration_nights * max(1, (int) $booking->quantity);
 
             CancellationRequest::create([
                 'booking_id' => $booking->id,

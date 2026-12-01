@@ -245,68 +245,46 @@
     </div>
 
     <!-- Modal Informasi Bantuan Lupa Kata Sandi (Aksesibilitas Tinggi, Escape key support) -->
-    <div id="forgot-password-modal"
-         class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-ink-950/60 backdrop-blur-xs"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="modal-title">
-        <div class="w-full max-w-md bg-surface rounded-xl border border-line p-6 shadow-xl relative animate-in fade-in duration-200">
-            <div class="flex items-start justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-pine-100 flex items-center justify-center text-pine-700 shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 id="modal-title" class="font-display text-lg font-semibold text-text">
-                            Bantuan Pemulihan Sandi
-                        </h2>
-                        <p class="text-xs text-text-muted">
-                            Layanan Concierge Atara Glamping
-                        </p>
-                    </div>
-                </div>
-
-                <button type="button"
-                        id="close-modal-btn"
-                        class="p-1 text-text-muted hover:text-text rounded focus:outline-none focus:ring-2 focus:ring-pine-700"
-                        aria-label="Tutup jendela bantuan">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
+    <x-modal id="forgot-password-modal"
+             title="Bantuan Pemulihan Sandi"
+             subtitle="Layanan Concierge Atara Glamping"
+             title-id="modal-title">
+        <x-slot:icon>
+            <div class="w-9 h-9 rounded-full bg-pine-100 flex items-center justify-center text-pine-700 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
             </div>
+        </x-slot:icon>
 
-            <div class="text-xs text-text-muted space-y-3 leading-relaxed">
-                <p>
-                    Untuk menjaga keamanan data reservasi tamu, pengaturan ulang kata sandi diproses langsung melalui konfirmasi identitas tim resepsionis kami.
+        <div class="text-xs text-text-muted space-y-3 leading-relaxed">
+            <p>
+                Untuk menjaga keamanan data reservasi tamu, pengaturan ulang kata sandi diproses langsung melalui konfirmasi identitas tim resepsionis kami.
+            </p>
+            <div class="p-3 bg-sunken rounded-md border border-line space-y-1">
+                <p class="font-medium text-text">
+                    WhatsApp Concierge Resmi:
                 </p>
-                <div class="p-3 bg-sunken rounded-md border border-line space-y-1">
-                    <p class="font-medium text-text">
-                        WhatsApp Concierge Resmi:
-                    </p>
-                    <p class="font-mono text-xs text-pine-700 font-semibold select-all">
-                        +62 812-3456-7890
-                    </p>
-                    <p class="text-[11px] text-text-faint">
-                        Jam operasional: Setiap hari pukul 08.00 - 20.00 WIB
-                    </p>
-                </div>
+                <p class="font-mono text-xs text-pine-700 font-semibold select-all">
+                    +62 812-3456-7890
+                </p>
                 <p class="text-[11px] text-text-faint">
-                    Sebutkan alamat email terdaftar dan kode reservasi terakhir Anda kepada petugas layanan.
+                    Jam operasional: Setiap hari pukul 08.00 - 20.00 WIB
                 </p>
             </div>
-
-            <div class="mt-5 flex justify-end">
-                <button type="button"
-                        id="confirm-close-btn"
-                        class="px-4 py-2 bg-pine-700 hover:bg-pine-600 text-white text-xs font-semibold rounded-[6px] focus:outline-none focus:ring-2 focus:ring-pine-700 focus:ring-offset-2">
-                    Mengerti
-                </button>
-            </div>
+            <p class="text-[11px] text-text-faint">
+                Sebutkan alamat email terdaftar dan kode reservasi terakhir Anda kepada petugas layanan.
+            </p>
         </div>
-    </div>
+
+        <x-slot:footer>
+            <button type="button"
+                    id="confirm-close-btn"
+                    class="w-full sm:w-auto min-h-11 px-4 py-2 bg-pine-700 hover:bg-pine-600 text-white text-xs font-semibold rounded-[6px] focus:outline-none focus:ring-2 focus:ring-pine-700 focus:ring-offset-2">
+                Mengerti
+            </button>
+        </x-slot:footer>
+    </x-modal>
 
     <!-- Script Pendukung Interaktivitas (Aksesibel, Ringan, Tanpa Framework Berlebih) -->
     <script>
@@ -347,23 +325,25 @@
             // Modal Bantuan Lupa Kata Sandi
             const forgotPasswordBtn = document.getElementById('forgot-password-btn');
             const modal = document.getElementById('forgot-password-modal');
-            const closeModalBtn = document.getElementById('close-modal-btn');
+            const closeModalBtn = modal?.querySelector('[data-modal-close="forgot-password-modal"]');
             const confirmCloseBtn = document.getElementById('confirm-close-btn');
 
             function openModal() {
                 modal.classList.remove('hidden');
+                modal.setAttribute('aria-hidden', 'false');
                 confirmCloseBtn.focus();
             }
 
             function closeModal() {
                 modal.classList.add('hidden');
+                modal.setAttribute('aria-hidden', 'true');
                 if (forgotPasswordBtn) forgotPasswordBtn.focus();
             }
 
             if (forgotPasswordBtn && modal) {
                 forgotPasswordBtn.addEventListener('click', openModal);
-                closeModalBtn.addEventListener('click', closeModal);
-                confirmCloseBtn.addEventListener('click', closeModal);
+                closeModalBtn?.addEventListener('click', closeModal);
+                confirmCloseBtn?.addEventListener('click', closeModal);
 
                 modal.addEventListener('click', function (e) {
                     if (e.target === modal) {

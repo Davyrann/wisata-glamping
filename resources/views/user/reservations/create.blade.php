@@ -10,7 +10,7 @@
     $dayAfter = now('Asia/Jakarta')->addDays(2)->toDateString();
     $defaultCheckIn = old('check_in_date', $tomorrow);
     $defaultCheckOut = old('check_out_date', $dayAfter);
-    $image = $room->image_path ? asset($room->image_path) : asset('images/Camp_premium.jpg');
+    $image = $room->image_url;
 @endphp
 
 <div class="mb-5">
@@ -28,13 +28,13 @@
     <div class="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)] gap-6 items-start">
         <!-- Kolom 1: Formulir Input -->
         <div class="space-y-6">
-            <!-- Section 1: Jadwal Menginap -->
+            <!-- Section 1: Jadwal & Unit Menginap -->
             <section class="bg-surface border border-line rounded-[10px] p-5 sm:p-7 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-semibold text-base">1. Jadwal Menginap</h2>
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
+                    <h2 class="font-semibold text-base">1. Jadwal &amp; Unit Menginap</h2>
                     <span class="text-[11px] text-text-muted font-medium">Check-in 14.00 · Check-out 12.00 WIB</span>
                 </div>
-                <div class="grid sm:grid-cols-2 gap-4">
+                <div class="grid sm:grid-cols-3 gap-4">
                     <label class="block text-xs font-semibold text-text-muted">
                         Tanggal Check-in
                         <input type="date" id="check_in_date" name="check_in_date" min="{{ $today }}" value="{{ $defaultCheckIn }}" required
@@ -45,8 +45,14 @@
                         <input type="date" id="check_out_date" name="check_out_date" min="{{ $tomorrow }}" value="{{ $defaultCheckOut }}" required
                                class="mt-1.5 w-full h-10 rounded-md border border-line-strong bg-surface px-3 text-sm text-text focus:outline-2 focus:outline-pine-700">
                     </label>
+                    <label class="block text-xs font-semibold text-text-muted">
+                        Jumlah Unit
+                        <input type="number" id="quantity" name="quantity" min="1" max="{{ max(1, (int) $room->total_stock) }}" value="{{ old('quantity', 1) }}" required
+                               class="mt-1.5 w-full h-10 rounded-md border border-line-strong bg-surface px-3 text-sm text-text tabular-nums focus:outline-2 focus:outline-pine-700">
+                        @error('quantity') <span class="block text-danger text-[11px] font-medium mt-1">{{ $message }}</span> @enderror
+                    </label>
                 </div>
-                <p class="text-[11px] text-text-muted mt-3">Durasi sewa dihitung per malam. Pastikan tanggal check-out setelah tanggal check-in.</p>
+                <p class="text-[11px] text-text-muted mt-3">Durasi sewa dihitung per malam (maksimal sesuai stok unit yang tersedia pada tanggal pilihan).</p>
             </section>
 
             <!-- Section 2: Data Kontak Tamu -->
@@ -132,7 +138,7 @@
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-text truncate">{{ $room->name }}</p>
                             <p class="text-text-muted mt-0.5 tabular-nums">
-                                Rp {{ number_format((float) $room->price_per_night, 0, ',', '.') }} × <span id="summary-nights-text" class="font-medium text-text">1 malam</span>
+                                Rp {{ number_format((float) $room->price_per_night, 0, ',', '.') }} × <span id="summary-nights-text" class="font-medium text-text">1 malam</span> × <span id="summary-units-text" class="font-medium text-text">1 unit</span>
                             </p>
                         </div>
                         <div class="text-right shrink-0">
@@ -195,9 +201,11 @@
 
         const checkInInput = document.getElementById('check_in_date');
         const checkOutInput = document.getElementById('check_out_date');
+        const quantityInput = document.getElementById('quantity');
         const insuranceInput = document.getElementById('has_insurance');
 
         const nightsTextEl = document.getElementById('summary-nights-text');
+        const unitsTextEl = document.getElementById('summary-units-text');
         const subtotalEl = document.getElementById('summary-room-subtotal');
         const insuranceDescEl = document.getElementById('summary-insurance-desc');
         const insuranceEl = document.getElementById('summary-insurance');
@@ -216,13 +224,21 @@
                 nights = 1;
             }
 
-            const roomSubtotal = pricePerNight * nights;
+            let qty = parseInt(quantityInput?.value || '1', 10);
+            if (isNaN(qty) || qty < 1) {
+                qty = 1;
+            }
+
+            const roomSubtotal = pricePerNight * nights * qty;
             const hasIns = insuranceInput.checked;
             const insTotal = hasIns ? insuranceFee : 0;
             const grandTotal = roomSubtotal + insTotal;
 
             if (nightsTextEl) {
                 nightsTextEl.textContent = nights + ' malam';
+            }
+            if (unitsTextEl) {
+                unitsTextEl.textContent = qty + ' unit';
             }
             if (subtotalEl) {
                 subtotalEl.textContent = formatIDR(roomSubtotal);
@@ -254,6 +270,8 @@
 
         checkInInput.addEventListener('change', recalculate);
         checkOutInput.addEventListener('change', recalculate);
+        quantityInput?.addEventListener('input', recalculate);
+        quantityInput?.addEventListener('change', recalculate);
         insuranceInput.addEventListener('change', recalculate);
 
         recalculate();
