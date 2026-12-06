@@ -4,73 +4,73 @@
 ---
 
 ### Informasi Kelompok
-- **Topik / Fokus**: Kelas B — Penyedia Wisata Glamping (Glamour Camping)
-- **Teknologi**: Laravel 12 (PHP 8.3+), Tailwind CSS v4, SQLite/MySQL
+- **Topik / Fokus**: Kelas B, Penyedia Wisata Glamping (Glamour Camping)
+- **Teknologi**: Laravel 13 (PHP 8.4), Blade + Tailwind CSS v4, SQLite (lokal) / PostgreSQL (Railway), Pest 5
 - **Jumlah Anggota**: 4 Orang
+
+| No | Nama Lengkap | NIM | Akun GitHub | Peran Utama |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Muhammad Dava Syahputra** | `K3524058` | `@Davyrann` | Project Lead, Core Backend Engine, Landing Page & Deployment |
+| **2** | **Fatih Nur Faiq** | `K3524052` | `@fatih-faiq` | Frontend Engineer & Guest Dashboard Specialist |
+| **3** | **Ghali Shiddiq Fatullah** | `K3524054` | `@ghaliishiddiq12` | Backend & Operations Specialist (Panel Staff) |
+| **4** | **Muhammad Raihan Faza** | `K3524060` | `@raihan-23-git` | Admin Module, Audit Trail & Content Specialist |
 
 ---
 
 ## 1. Ringkasan Peran & Tanggung Jawab Utama
 
-| No | Peran / Posisi | Fokus Utama | Deliverable Kunci |
-| :---: | :--- | :--- | :--- |
-| **1** | **Project Lead & Core Backend Engine** | Skema Database, Logika Reservasi, Validasi Stok & Asuransi | Engine reservasi kamar, kalkulasi asuransi refund, validasi stok tanggal, Pest test core. |
-| **2** | **Backend & Operations Specialist** | Panel Staff & Admin, Verifikasi Check-in/out, Audit Log | Dashboard staff, approval pembatalan, check-in/out QR dummy, audit log, manajemen user. |
-| **3** | **Frontend Engineer & UI/UX Specialist** | Antarmuka Pengguna, Mobile-First Layout, Kartu Digital | UI Blade + Tailwind v4, katalog glamping, form checkout, sandbox QRIS, kartu digital. |
-| **4** | **QA, Content & DevOps Lead** | CRUD Artikel, Seeder Akun Demo, Automated Testing & Deployment | CRUD artikel, seeder demo (Admin/Staff/User), automated testing, deployment live, laporan akhir. |
+| No | Anggota | Peran / Posisi | Fokus Utama | Deliverable Kunci |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Muhammad Dava Syahputra** (`K3524058`) | **Project Lead & Core Backend Engine** | Skema Database, Logika Reservasi, Landing Page, Deployment & QA | 6 tabel migrasi & seeder, engine reservasi multi-unit & stok transaksional, landing page & branding Atara, konfigurasi Railway, integrasi Pest test. |
+| **2** | **Fatih Nur Faiq** (`K3524052`) | **Frontend Engineer & Guest Specialist** | Dashboard Tamu, Riwayat Booking, Kartu Digital & Pembayaran Sandbox | Shell dashboard responsif mobile-first, riwayat & filter booking, detail reservasi, kartu digital QR dummy, sandbox QRIS, pengajuan batal, profil user. |
+| **3** | **Ghali Shiddiq Fatullah** (`K3524054`) | **Backend & Operations Specialist** | Panel Operasional Staff, Verifikasi Check-in/Out & Inventori | Dashboard operasional & performa 6 bulan, persetujuan/penolakan pembatalan, check-in/out + checklist serah terima, CRUD kamar & artikel. |
+| **4** | **Muhammad Raihan Faza** (`K3524060`) | **Admin Module, Audit Trail & Content** | Panel Admin RBAC, Activity Logs, Checklist Persiapan & UI Login | CRUD manajemen akun (Admin/Staff/User), halaman audit trail `activity_logs` dengan filter, halaman publik persiapan glamping, penyempurnaan halaman login. |
 
 ---
 
 ## 2. Rincian Jobdesk Setiap Anggota
 
-### Anggota 1: Project Lead & Core Backend Engine
+### Anggota 1: Muhammad Dava Syahputra (`K3524058` / `@Davyrann`)
+* **Peran**: Project Lead, Core Backend Engine & DevOps
 * **Tanggung Jawab Spesifik**:
-  1. Merancang dan mengimplementasikan migrasi tabel utama: `rooms` dan `bookings`.
-  2. Membangun logika validasi ketersediaan stok kamar glamping per rentang tanggal (`check_in_date` s/d `check_out_date`) dengan proteksi `DB::transaction()`.
-  3. Mengimplementasikan formula biaya sewa per malam dan aturan kalkulasi asuransi pembatalan:
-     - Dengan Asuransi (> 3 hari sebelum check-in = refund 100%).
-     - Dengan Asuransi (≤ 3 hari sebelum check-in = refund 50%).
-     - Tanpa Asuransi (refund 0%).
-  4. Menyiapkan Middleware autentikasi dan otorisasi hak akses (Role-Based Access Control) untuk proteksi rute User, Staff, dan Admin.
-  5. Menulis skenario Automated Feature Test (Pest) untuk alur reservasi dan kalkulasi refund.
-* **Branch Git Utama**: `feat/booking-engine-core`
+  1. Merancang dan mengimplementasikan 6 tabel migrasi inti (`users`, `rooms`, `bookings`, `cancellation_requests`, `articles`, `activity_logs`) serta `DatabaseSeeder` (3 akun demo wajib, 3 kamar default, 3 artikel edukasi).
+  2. Membangun logika reservasi multi-unit dengan validasi ketersediaan stok kamar per rentang tanggal (`check_in_date` s/d `check_out_date`) dan proteksi konkurensi `DB::transaction()` + `lockForUpdate()`.
+  3. Membangun halaman utama (landing page publik), halaman cek reservasi publik, middleware RBAC (`EnsureUserHasRole`), serta sinkronisasi katalog kamar dari database.
+  4. Menyiapkan konfigurasi deployment Railway (`railway.json`, `nixpacks.toml`) untuk PHP 8.4 + PostgreSQL serta mengintegrasikan seluruh branch anggota dan suite automated test (Pest).
+* **Branch Git Utama**: `main` / `feat/booking-engine-core`
 
 ---
 
-### Anggota 2: Backend & Operations Specialist
+### Anggota 2: Fatih Nur Faiq (`K3524052` / `@fatih-faiq`)
+* **Peran**: Frontend Engineer & Guest Dashboard Specialist
 * **Tanggung Jawab Spesifik**:
-  1. Membangun Dashboard Operasional Staff: metrik reservasi hari ini, permohonan pembatalan pending, pendapatan dummy, dan tabel transaksi terkini.
-  2. Mengembangkan alur peninjauan pembatalan (`cancellation_requests`): aksi Approve (status menjadi `cancelled`, stok rilis, nominal refund tercatat) dan Reject (booking tetap aktif).
-  3. Membangun panel verifikasi serah terima kamar (Check-in → status `checked_in`, Check-out → status `completed` & stok rilis).
-  4. Mengimplementasikan sistem pencatatan otomatis riwayat aktivitas (`activity_logs`) untuk setiap tindakan operasional Staff dan Admin.
-  5. Mengembangkan fitur Manajemen Akun Pengguna (CRUD akun Admin, Staff, User di panel Admin).
-* **Branch Git Utama**: `feat/staff-admin-operations`
-
----
-
-### Anggota 3: Frontend Engineer & UI/UX Specialist
-* **Tanggung Jawab Spesifik**:
-  1. Menerapkan desain antarmuka bersih (*Anti-Slop Clean UI*) dan responsif (*Mobile-First*) menggunakan Blade dan Tailwind CSS v4.
-  2. Membangun halaman publik: Beranda glamping, katalog paket kamar, tata cara reservasi, dan halaman kontak.
-  3. Mengembangkan form pemesanan kamar dan halaman simulasi pembayaran QRIS dummy (tombol instan "Simulasikan Bayar Berhasil" dan "Batalkan Pesanan").
-  4. Membangun Halaman Publik "Cek Reservasi" (pencarian via Kode Booking + Email/Telepon) serta tampilan Kartu Digital sewa dengan QR code dummy.
-  5. Membangun Dashboard Profil User (riwayat booking, form pengajuan batal, dan visualisasi grafik sewa).
+  1. Membangun kerangka dashboard tamu (*mobile-first*, responsif di smartphone, tablet, dan desktop) menggunakan Blade dan Tailwind CSS v4.
+  2. Mengembangkan halaman riwayat reservasi (`Pesanan Saya`) lengkap dengan tab status, pencarian kode booking, filter tanggal, dan kategori kamar.
+  3. Membangun halaman detail reservasi, kartu menginap digital dengan QR dummy, dan simulasi pembayaran sandbox QRIS ("Simulasikan Bayar Berhasil" dan "Batalkan Pesanan").
+  4. Membangun fitur pengajuan pembatalan berasuransi (perhitungan estimasi refund 100%/50%/0%) serta halaman pengaturan profil dan ganti kata sandi pengguna.
 * **Branch Git Utama**: `feat/frontend-mobile-ui`
 
 ---
 
-### Anggota 4: QA, Content Specialist & DevOps Lead
+### Anggota 3: Ghali Shiddiq Fatullah (`K3524054` / `@ghaliishiddiq12`)
+* **Peran**: Backend & Operations Specialist (Panel Staff)
 * **Tanggung Jawab Spesifik**:
-  1. Mengembangkan modul CRUD Artikel edukasi wisata (minimal 3 artikel wajib: tips glamping, checklist liburan alam, etika wisata alam).
-  2. Menyiapkan Database Seeder lengkap dengan 3 akun demo wajib:
-     - Admin: `admin@demo.test` / `Admin#2026`
-     - Staff: `staff@demo.test` / `Staff#2026`
-     - User: `user@demo.test` / `User#2026`
-     beserta data dummy kamar glamping dan artikel awal.
-  3. Melakukan quality assurance (QA), menjalankan linter kode (`vendor/bin/pint`), dan melengkapi automated testing suite (Pest).
-  4. Mengelola deployment aplikasi ke hosting/cloud agar URL Web Live dapat diakses dosen.
-  5. Menyusun dan merapikan dokumen laporan akhir (format PDF / Markdown) memuat diagram flow, struktur database, dan bukti kontribusi.
-* **Branch Git Utama**: `feat/content-qa-deployment`
+  1. Membangun Dashboard Operasional Staff: metrik check-in hari ini, reservasi aktif, pembatalan pending, pendapatan bersih (dikurangi refund disetujui), grafik tren penyewaan, rasio pembatalan, dan okupansi 6 bulan.
+  2. Mengembangkan alur peninjauan pembatalan (`cancellation_requests`): aksi Approve (status menjadi `cancelled`, stok rilis, nominal refund & `admin_note` tercatat) dan Reject (booking kembali `confirmed`).
+  3. Membangun panel verifikasi serah terima kamar (Check-in -> `checked_in`, Check-out + 3 checklist -> `completed`, termasuk mode demo instan) beserta pencatatan otomatis ke `activity_logs`.
+  4. Mengembangkan modul CRUD Inventori Kamar Glamping (termasuk upload foto dan proteksi batas stok minimum terhadap booking aktif) serta CRUD Artikel Edukasi.
+* **Branch Git Utama**: `feat/staff-admin-operations`
+
+---
+
+### Anggota 4: Muhammad Raihan Faza (`K3524060` / `@raihan-23-git`)
+* **Peran**: Admin Module, Audit Trail & Content Specialist
+* **Tanggung Jawab Spesifik**:
+  1. Mengembangkan modul Manajemen Akun Pengguna di panel Admin (CRUD akun Admin, Staff, dan User dengan proteksi larangan hapus/turunkan peran akun sendiri dan akun ber-booking aktif).
+  2. Membangun halaman Audit Trail (`activity_logs`) dengan pencarian kata kunci, filter jenis aksi, dan filter rentang tanggal.
+  3. Membangun halaman publik panduan & checklist persiapan glamping (`/persiapan-glamping`) untuk melengkapi konten edukasi tamu.
+  4. Menyempurnakan tampilan autentikasi (halaman login) dan mendukung dokumentasi serta QA antarmuka.
+* **Branch Git Utama**: `feat/admin-content-ui`
 
 ---
 
@@ -81,22 +81,21 @@
 * **C (Consulted)**: Pihak yang diajak berdiskusi/koordinasi
 * **I (Informed)**: Pihak yang menerima pembaruan informasi
 
-| Modul / Komponen Sistem | Anggota 1 | Anggota 2 | Anggota 3 | Anggota 4 |
+| Modul / Komponen Sistem | Dava (`K3524058`) | Fatih (`K3524052`) | Ghali (`K3524054`) | Raihan (`K3524060`) |
 | :--- | :---: | :---: | :---: | :---: |
-| Perancangan Skema Database & ERD | **A / R** | C | C | I |
-| Validasi Stok & Engine Reservasi | **A / R** | C | C | I |
-| Logika Asuransi & Refund Pembatalan | **A / R** | C | I | I |
-| Dashboard Operasional Staff & Admin | C | **A / R** | C | I |
-| Alur Verifikasi Check-in / Check-out | C | **A / R** | C | I |
-| Audit Trail / Activity Logging | I | **A / R** | I | I |
-| Manajemen Akun Pengguna (RBAC) | C | **A / R** | I | I |
-| UI/UX Katalog & Mobile Responsiveness | C | I | **A / R** | C |
-| Halaman Cek Booking & Kartu Digital QR | I | C | **A / R** | I |
-| Sandbox Pembayaran QRIS Dummy | C | I | **A / R** | I |
-| Modul CRUD Artikel Wisata | I | I | C | **A / R** |
-| Seeder Akun Demo & Data Awal | C | C | I | **A / R** |
-| Pengujian Otomatis (Pest Testing) | C | C | I | **A / R** |
-| Deployment Live & Laporan Akhir | C | I | I | **A / R** |
+| Perancangan Skema Database & ERD (6 Tabel) | **A / R** | C | C | I |
+| Validasi Stok Multi-unit & Engine Reservasi | **A / R** | C | C | I |
+| Landing Page, Cek Reservasi Publik & Branding | **A / R** | C | I | C |
+| Dashboard Tamu, Riwayat Booking & Profil | C | **A / R** | I | I |
+| Sandbox Pembayaran QRIS & Kartu Digital QR | C | **A / R** | I | I |
+| Logika Pengajuan Batal & Kalkulasi Refund | A | **R** | C | I |
+| Dashboard Operasional Staff & Grafik 6 Bulan | C | I | **A / R** | I |
+| Verifikasi Check-in / Check-out & Checklist | C | I | **A / R** | I |
+| Manajemen Pembatalan Staff (Approve / Reject) | C | I | **A / R** | I |
+| CRUD Inventori Kamar & Artikel Wisata | C | I | **A / R** | C |
+| Manajemen Akun Pengguna (RBAC Admin) | C | I | I | **A / R** |
+| Audit Trail / Activity Logs & Halaman Persiapan | C | I | C | **A / R** |
+| Pengujian Otomatis (Pest) & Deployment Railway | **A / R** | C | C | C |
 
 ---
 
@@ -104,14 +103,12 @@
 
 Untuk memastikan penilaian **Kerapian Kode & Pengelolaan DB (15%)** dan **Commit History Jelas** terpenuhi:
 1. **Aturan Branching**:
-   - Dilarang melakukan *direct push* ke branch `main`.
-   - Setiap anggota bekerja pada branch masing-masing (`feat/...`).
-   - Penggabungan kode ke `main` dilakukan melalui Pull Request / Merge setelah dipastikan tidak ada konflik.
+   - Pekerjaan fitur dikembangkan melalui branch terpisah (`feat/...`) dan digabung ke `main` melalui Pull Request / Merge.
 2. **Standar Pesan Commit (Conventional Commits)**:
    - `feat(...)`: Menambah fitur baru
    - `fix(...)`: Memperbaiki bug atau logika
    - `docs(...)`: Memperbarui dokumentasi
-   - `test(...)`: Menambah atau memperbarui automated test
+   - `refactor(...)` / `style(...)` / `test(...)`: Penyempurnaan kode, gaya, atau pengujian
 3. **Pemeriksaan Sebelum Push**:
    - Jalankan `vendor/bin/pint --dirty --format agent` untuk menjaga format kode seragam.
    - Jalankan `php artisan test --compact` untuk memastikan seluruh fitur berjalan tanpa error.

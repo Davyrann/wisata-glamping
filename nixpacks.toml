@@ -1,4 +1,4 @@
-# Nixpacks configuration for Laravel 12 on Railway
+# Nixpacks configuration for Laravel 13 on Railway
 [variables]
 NIXPACKS_PHP_VERSION = "8.4"
 
