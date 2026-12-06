@@ -540,3 +540,73 @@ test('staff room stock guard and dashboard occupied units count booking quantity
         ->assertSee('mobile-menu-close', false)
         ->assertSee('mobile-nav-backdrop', false);
 });
+
+test('staff can run instant demo check-in before schedule and instant demo check-out with auto checklist', function () {
+    $staff = User::factory()->create(['role' => 'staff']);
+    $guest = User::factory()->create(['role' => 'user']);
+
+    $booking = staffOperationsCreateBooking(
+        'GLAMP-DEMO-FLOW',
+        'confirmed',
+        '2026-12-20',
+        '2026-12-22'
+    );
+
+    // Waktu jauh sebelum tanggal check-in dan sebelum pukul 14:00 WIB
+    Carbon::setTestNow(
+        Carbon::parse('2026-12-10 09:00:00', 'Asia/Jakarta')
+    );
+
+    // User biasa tetap ditolak mengakses endpoint demo staff
+    $this->actingAs($guest)
+        ->post(route('staff.checkin.demo', $booking))
+        ->assertForbidden();
+
+    // Tampilan panel check-in menampilkan tombol demo check-in instan
+    $this->actingAs($staff)
+        ->get(route('staff.checkin.index', ['booking_code' => 'GLAMP-DEMO-FLOW']))
+        ->assertOk()
+        ->assertSee('Demo Check-in Instan');
+
+    // Demo check-in instan berhasil memindahkan confirmed -> checked_in dan mencatat log
+    $this->actingAs($staff)
+        ->post(route('staff.checkin.demo', $booking))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    $booking->refresh();
+    expect($booking->status)->toBe('checked_in')
+        ->and($booking->check_in_at)->not->toBeNull()
+        ->and(ActivityLog::where('action', 'staff.demo_check_in')->exists())->toBeTrue();
+
+    // Tampilan panel check-in menampilkan tombol demo check-out instan
+    $this->actingAs($staff)
+        ->get(route('staff.checkin.index', ['booking_code' => 'GLAMP-DEMO-FLOW']))
+        ->assertOk()
+        ->assertSee('Demo Check-out Instan');
+
+    // Demo check-out instan otomatis menandai 3 checklist lengkap dan mengubah status ke completed
+    $this->actingAs($staff)
+        ->post(route('staff.checkout.demo', $booking))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    $booking->refresh();
+    expect($booking->status)->toBe('completed')
+        ->and($booking->check_out_at)->not->toBeNull()
+        ->and($booking->handover_checklist)->toBe([
+            'room_clean' => true,
+            'facilities_complete' => true,
+            'key_received' => true,
+        ])
+        ->and(ActivityLog::where('action', 'staff.demo_check_out')->exists())->toBeTrue();
+
+    // Tidak bisa dijalankan lagi setelah status completed
+    $this->actingAs($staff)
+        ->post(route('staff.checkin.demo', $booking))
+        ->assertSessionHasErrors('booking');
+
+    $this->actingAs($staff)
+        ->post(route('staff.checkout.demo', $booking))
+        ->assertSessionHasErrors('booking');
+});

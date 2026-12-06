@@ -122,23 +122,40 @@
                     <h3 class="font-semibold text-lg mb-2">Verifikasi Check-in</h3>
 
                     <p class="text-sm text-text-muted mb-5">
-                        Pastikan identitas dan reservasi tamu sudah sesuai sebelum memproses check-in.
+                        Pastikan identitas dan reservasi tamu sudah sesuai sebelum memproses check-in. Check-in reguler mengikuti jadwal mulai pukul 14.00 WIB, sedangkan mode demo dapat langsung memproses kapan saja.
                     </p>
 
-                    <form
-                        method="POST"
-                        action="{{ route('staff.checkin.process', $booking) }}"
-                        data-confirm="Apakah Anda yakin ingin memproses check-in tamu ini?"
-                        data-confirm-title="Konfirmasi Check-in"
-                        data-confirm-label="Proses Check-in">
-                        @csrf
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                        <form
+                            method="POST"
+                            action="{{ route('staff.checkin.process', $booking) }}"
+                            data-confirm="Apakah Anda yakin ingin memproses check-in tamu ini?"
+                            data-confirm-title="Konfirmasi Check-in"
+                            data-confirm-label="Proses Check-in">
+                            @csrf
 
-                        <button
-                            type="submit"
-                            class="min-h-11 rounded-md bg-pine-700 hover:bg-pine-600 text-white px-6 text-sm font-semibold">
-                            Proses Check-in
-                        </button>
-                    </form>
+                            <button
+                                type="submit"
+                                class="w-full sm:w-auto min-h-11 rounded-md bg-pine-700 hover:bg-pine-600 text-white px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-700">
+                                Proses Check-in
+                            </button>
+                        </form>
+
+                        <form
+                            method="POST"
+                            action="{{ route('staff.checkin.demo', $booking) }}"
+                            data-confirm="Jalankan demo check-in instan tanpa menunggu tanggal dan pukul 14.00 WIB?"
+                            data-confirm-title="Demo Check-in Instan"
+                            data-confirm-label="Ya, Check-in Instan">
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="w-full sm:w-auto min-h-11 rounded-md border border-ember-600/40 bg-ember-100 hover:bg-ember-100/80 text-text px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-600">
+                                Demo Check-in Instan
+                            </button>
+                        </form>
+                    </div>
 
                 @elseif ($booking->status === 'checked_in')
                     <h3 class="font-semibold text-lg mb-2">Checklist Serah Terima Kamar</h3>
@@ -207,10 +224,31 @@
 
                         <button
                             type="submit"
-                            class="min-h-11 rounded-md bg-pine-700 hover:bg-pine-600 text-white px-6 text-sm font-semibold">
+                            class="w-full sm:w-auto min-h-11 rounded-md bg-pine-700 hover:bg-pine-600 text-white px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine-700">
                             Selesaikan Check-out
                         </button>
                     </form>
+
+                    <div class="mt-5 pt-5 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <p class="text-xs text-text-muted">
+                            Untuk simulasi presentasi cepat, tombol demo langsung melengkapi ketiga checklist serah terima dan menyelesaikan check-out.
+                        </p>
+                        <form
+                            method="POST"
+                            action="{{ route('staff.checkout.demo', $booking) }}"
+                            data-confirm="Jalankan demo check-out instan? Seluruh checklist serah terima akan otomatis ditandai lengkap."
+                            data-confirm-title="Demo Check-out Instan"
+                            data-confirm-label="Ya, Check-out Instan"
+                            class="shrink-0">
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="w-full sm:w-auto min-h-11 rounded-md border border-ember-600/40 bg-ember-100 hover:bg-ember-100/80 text-text px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-600">
+                                Demo Check-out Instan
+                            </button>
+                        </form>
+                    </div>
 
                 @elseif ($booking->status === 'completed')
                     <div class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">

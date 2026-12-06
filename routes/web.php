@@ -11,15 +11,15 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PreparationChecklistController;
 use App\Http\Controllers\PublicBookingCheckController;
+use App\Http\Controllers\Staff\ArticleController as StaffArticleController;
+use App\Http\Controllers\Staff\CancellationController;
+use App\Http\Controllers\Staff\CheckInOutController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\RoomController as StaffRoomController;
 use App\Http\Controllers\User\AccountController;
 use App\Http\Controllers\User\BookingController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\RoomController;
-use App\Http\Controllers\Staff\RoomController as StaffRoomController;
-use App\Http\Controllers\Staff\CheckInOutController;
-use App\Http\Controllers\Staff\CancellationController;
-use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
-use App\Http\Controllers\Staff\ArticleController as StaffArticleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -83,7 +83,7 @@ Route::middleware('auth')->group(function (): void {
     });
 
     // Rute Khusus Peran Staf Operasional & Supervisi Admin
-        Route::middleware('role:staff,admin')->prefix('staff')->group(function (): void {
+    Route::middleware('role:staff,admin')->prefix('staff')->group(function (): void {
         Route::get('/dashboard', StaffDashboardController::class)->name('staff.dashboard');
         Route::resource('rooms', StaffRoomController::class)
             ->except(['show'])
@@ -115,8 +115,14 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/bookings/{booking}/check-in', [CheckInOutController::class, 'checkIn'])
             ->name('staff.checkin.process');
 
+        Route::post('/bookings/{booking}/demo-check-in', [CheckInOutController::class, 'demoCheckIn'])
+            ->name('staff.checkin.demo');
+
         Route::post('/bookings/{booking}/check-out', [CheckInOutController::class, 'checkOut'])
             ->name('staff.checkout.process');
+
+        Route::post('/bookings/{booking}/demo-check-out', [CheckInOutController::class, 'demoCheckOut'])
+            ->name('staff.checkout.demo');
 
         // Manajemen pengajuan pembatalan reservasi.
         Route::get('/cancellations', [CancellationController::class, 'index'])

@@ -98,6 +98,39 @@ class CheckInOutController extends Controller
     }
 
     /**
+     * Memproses demo check-in instan tanpa batas tanggal/jam 14.00 WIB untuk keperluan presentasi.
+     */
+    public function demoCheckIn(Request $request, Booking $booking): RedirectResponse
+    {
+        DB::transaction(function () use ($booking, $request): void {
+            $lockedBooking = Booking::query()
+                ->whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedBooking->status !== 'confirmed') {
+                throw ValidationException::withMessages([
+                    'booking' => 'Demo check-in instan hanya dapat dilakukan pada reservasi berstatus confirmed.',
+                ]);
+            }
+
+            $lockedBooking->update([
+                'status' => 'checked_in',
+                'check_in_at' => now('Asia/Jakarta'),
+            ]);
+
+            ActivityLog::record(
+                $request->user(),
+                'staff.demo_check_in',
+                "Staff melakukan demo check-in instan reservasi {$lockedBooking->booking_code}.",
+                $request
+            );
+        });
+
+        return back()->with('success', 'Demo check-in instan berhasil diproses.');
+    }
+
+    /**
      * Memproses check-out dan menyimpan checklist serah terima kamar.
      */
     public function checkOut(Request $request, Booking $booking): RedirectResponse
@@ -147,5 +180,43 @@ class CheckInOutController extends Controller
         });
 
         return back()->with('success', 'Check-out berhasil. Semua checklist telah tersimpan.');
+    }
+
+    /**
+     * Memproses demo check-out instan dengan otomatis melengkapi seluruh checklist serah terima.
+     */
+    public function demoCheckOut(Request $request, Booking $booking): RedirectResponse
+    {
+        DB::transaction(function () use ($booking, $request): void {
+            $lockedBooking = Booking::query()
+                ->whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedBooking->status !== 'checked_in') {
+                throw ValidationException::withMessages([
+                    'booking' => 'Demo check-out instan hanya dapat dilakukan pada reservasi berstatus checked_in.',
+                ]);
+            }
+
+            $lockedBooking->update([
+                'status' => 'completed',
+                'check_out_at' => now('Asia/Jakarta'),
+                'handover_checklist' => [
+                    'room_clean' => true,
+                    'facilities_complete' => true,
+                    'key_received' => true,
+                ],
+            ]);
+
+            ActivityLog::record(
+                $request->user(),
+                'staff.demo_check_out',
+                "Staff melakukan demo check-out instan reservasi {$lockedBooking->booking_code}.",
+                $request
+            );
+        });
+
+        return back()->with('success', 'Demo check-out instan berhasil. Semua checklist otomatis tersimpan.');
     }
 }
