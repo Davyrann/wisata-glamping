@@ -17,32 +17,39 @@
 
             <!-- Desktop Navigation Links -->
             <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-mono uppercase tracking-wider text-neutral-dark" aria-label="Navigasi Utama">
-                <a href="#kamar" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('home') }}#kamar" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Kamar Glamping
                 </a>
-                <a href="#fasilitas" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('home') }}#fasilitas" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Fasilitas
                 </a>
-                <a href="#panduan" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('home') }}#panduan" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Alur Reservasi
                 </a>
-                <a href="#cek-reservasi" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('booking.check') }}" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Cek Booking
                 </a>
-                <a href="#artikel" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('home') }}#artikel" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Edukasi
                 </a>
-                <a href="#kontak" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
+                <a href="{{ route('home') }}#kontak" class="hover:text-primary transition-colors py-2 border-b border-transparent hover:border-primary">
                     Kontak
                 </a>
             </nav>
 
-            <!-- Actions (Login & Mobile Hamburger) -->
+            <!-- Actions (Login/Dashboard & Mobile Hamburger) -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="{{ route('login') }}"
-                   class="inline-flex items-center justify-center min-h-10 px-4 sm:px-5 py-2 sm:py-2.5 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black transition-colors rounded-[5px] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                    Masuk Akun
-                </a>
+                @auth
+                    <a href="{{ route('dashboard') }}"
+                       class="inline-flex items-center justify-center min-h-10 px-4 sm:px-5 py-2 sm:py-2.5 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black transition-colors rounded-[5px] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                        Dashboard
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="inline-flex items-center justify-center min-h-10 px-4 sm:px-5 py-2 sm:py-2.5 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black transition-colors rounded-[5px] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                        Masuk Akun
+                    </a>
+                @endauth
 
                 <!-- Mobile Hamburger Button -->
                 <button type="button"
@@ -83,30 +90,36 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-1.5" aria-label="Tautan navigasi seluler">
-        <a href="#kamar" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('home') }}#kamar" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Kamar Glamping
         </a>
-        <a href="#fasilitas" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('home') }}#fasilitas" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Fasilitas Glamping
         </a>
-        <a href="#panduan" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('home') }}#panduan" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Alur Reservasi
         </a>
-        <a href="#cek-reservasi" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('booking.check') }}" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Cek Status Booking
         </a>
-        <a href="#artikel" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('home') }}#artikel" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Edukasi
         </a>
-        <a href="#kontak" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
+        <a href="{{ route('home') }}#kontak" class="mobile-nav-link flex items-center min-h-11 px-3 rounded-[5px] text-sm font-mono uppercase tracking-wider text-primary hover:bg-border-subtle/40">
             Lokasi &amp; Kontak
         </a>
     </nav>
 
     <div class="p-4 border-t border-border-subtle shrink-0">
-        <a href="{{ route('login') }}" class="flex items-center justify-center w-full min-h-11 px-4 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black rounded-[5px]">
-            Masuk Akun (Staff &amp; Tamu)
-        </a>
+        @auth
+            <a href="{{ route('dashboard') }}" class="flex items-center justify-center w-full min-h-11 px-4 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black rounded-[5px]">
+                Buka Dashboard
+            </a>
+        @else
+            <a href="{{ route('login') }}" class="flex items-center justify-center w-full min-h-11 px-4 bg-primary text-white text-xs font-semibold tracking-wider uppercase hover:bg-black rounded-[5px]">
+                Masuk Akun (Staff &amp; Tamu)
+            </a>
+        @endauth
     </div>
 </aside>
 

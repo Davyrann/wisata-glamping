@@ -52,6 +52,11 @@ test('sandbox payment confirms only owned unpaid booking', function () {
     $other = User::factory()->create(['role' => 'user']);
     sampleGuestBooking($owner, 'GLAMP-PAY-01');
 
+    $this->actingAs($owner)->get(route('dashboard.payments'))
+        ->assertOk()
+        ->assertSee('GLAMP-PAY-01')
+        ->assertDontSee('00:00:00');
+
     $this->actingAs($other)->post(route('dashboard.bookings.pay', 'GLAMP-PAY-01'))->assertNotFound();
     $this->actingAs($owner)->post(route('dashboard.bookings.pay', 'GLAMP-PAY-01'))->assertRedirect();
 

@@ -26,12 +26,12 @@
                     Eksplorasi
                 </h4>
                 <ul class="space-y-2.5 font-serif text-sm text-muted-stone">
-                    <li><a href="#kamar" class="hover:text-white transition-colors">Tipe Kamar Glamping</a></li>
-                    <li><a href="#fasilitas" class="hover:text-white transition-colors">Fasilitas Unggulan</a></li>
-                    <li><a href="#panduan" class="hover:text-white transition-colors">Panduan & Alur Reservasi</a></li>
-                    <li><a href="#cek-reservasi" class="hover:text-white transition-colors">Cek Status Booking</a></li>
-                    <li><a href="#kebijakan" class="hover:text-white transition-colors">Kebijakan & Asuransi</a></li>
-                    <li><a href="#artikel" class="hover:text-white transition-colors">Jurnal & Tips Outdoor</a></li>
+                    <li><a href="{{ route('home') }}#kamar" class="hover:text-white transition-colors">Tipe Kamar Glamping</a></li>
+                    <li><a href="{{ route('home') }}#fasilitas" class="hover:text-white transition-colors">Fasilitas Unggulan</a></li>
+                    <li><a href="{{ route('home') }}#panduan" class="hover:text-white transition-colors">Panduan & Alur Reservasi</a></li>
+                    <li><a href="{{ route('booking.check') }}" class="hover:text-white transition-colors">Cek Status Booking</a></li>
+                    <li><a href="{{ route('home') }}#kebijakan" class="hover:text-white transition-colors">Kebijakan & Asuransi</a></li>
+                    <li><a href="{{ route('home') }}#artikel" class="hover:text-white transition-colors">Jurnal & Tips Outdoor</a></li>
                 </ul>
             </div>
 
@@ -68,7 +68,7 @@
             </div>
             <div class="flex items-center gap-6">
                 <span>UAS Pemrograman Web</span>
-                <span>Laravel 12 & Tailwind CSS v4</span>
+                <span>Laravel 13 & Tailwind CSS v4</span>
             </div>
         </div>
     </div>

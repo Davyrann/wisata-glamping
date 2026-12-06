@@ -35,6 +35,19 @@
     <!-- Footer -->
     @include('partials.footer')
 
+    <script>
+        document.querySelectorAll('[data-copy-code]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(button.dataset.copyCode);
+                    button.textContent = 'Tersalin';
+                } catch (error) {
+                    button.textContent = 'Salin manual dari kartu';
+                }
+            });
+        });
+    </script>
+
     @stack('scripts')
 </body>
 </html>

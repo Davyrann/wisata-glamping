@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Models\Room;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\get;
+
+uses(RefreshDatabase::class);
 
 test('landing page loads successfully with 200 OK', function () {
     $response = get(route('home'));
@@ -25,10 +30,10 @@ test('landing page contains all required sections from PRD', function () {
     $response->assertSee('id="artikel"', false);
     $response->assertSee('id="kontak"', false);
 
-    // 3 Room types from PRD
+    // 3 Room types from PRD / canonical fallback
     $response->assertSee('Safari Luxury Suite');
-    $response->assertSee('Alpine Geodesic Dome');
-    $response->assertSee('Bell Tent Pine Retreat');
+    $response->assertSee('Forest Glamping Dome');
+    $response->assertSee('Alpine Wooden Cabin');
 
     // Included Glamping facilities from PRD
     $response->assertSee('Perapian Batu & Kayu Bakar', false);
@@ -97,4 +102,23 @@ test('landing page and layout have proper favicon and app icons configured', fun
     expect(file_exists(public_path('favicon-16x16.png')))->toBeTrue();
     expect(file_exists(public_path('apple-touch-icon.png')))->toBeTrue();
     expect(file_exists(public_path('site.webmanifest')))->toBeTrue();
+});
+
+test('landing page renders rooms from database and public layout wires navigation and copy handler', function () {
+    Room::create([
+        'name' => 'Pine Cliff Pavilion',
+        'category' => 'Cliff Pavilion',
+        'description' => 'Kamar khusus di tepi lembah pinus.',
+        'price_per_night' => 1450000,
+        'total_stock' => 5,
+        'image_path' => 'images/Camp_premium.jpg',
+    ]);
+
+    get(route('home'))
+        ->assertOk()
+        ->assertSee('Pine Cliff Pavilion')
+        ->assertSee('1.450.000')
+        ->assertSee('href="'.route('home').'#kamar"', false)
+        ->assertSee('href="'.route('booking.check').'"', false)
+        ->assertSee('data-copy-code', false);
 });

@@ -17,7 +17,7 @@
                 <span class="text-xs font-mono font-semibold text-text-muted">{{ $booking->booking_code }}</span>
                 <h2 class="font-display font-semibold text-xl mt-1">{{ $booking->room_name }}</h2>
                 <p class="text-xs text-text-muted mt-1 tabular-nums">
-                    Jadwal: {{ $booking->check_in_date }} sampai {{ $booking->check_out_date }} ({{ $booking->duration_nights }} malam · {{ max(1, (int) ($booking->quantity ?? 1)) }} unit)
+                    Jadwal: {{ $booking->check_in_date->locale('id')->translatedFormat('d M Y') }} sampai {{ $booking->check_out_date->locale('id')->translatedFormat('d M Y') }} ({{ $booking->duration_nights }} malam · {{ max(1, (int) ($booking->quantity ?? 1)) }} unit)
                 </p>
             </div>
             <div class="text-right">

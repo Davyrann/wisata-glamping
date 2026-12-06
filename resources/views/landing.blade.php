@@ -65,12 +65,12 @@
         <!-- Key Stats / Value Pillars -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 sm:pt-12 text-primary">
             <div class="border-l-2 border-primary pl-4">
-                <span class="block font-mono text-2xl sm:text-3xl font-bold">3 Tipe</span>
+                <span class="block font-mono text-2xl sm:text-3xl font-bold">{{ $rooms->count() }} Tipe</span>
                 <span class="text-xs sm:text-sm text-neutral-dark font-serif">Kamar Glamping Terkurasi</span>
             </div>
             <div class="border-l-2 border-primary pl-4">
-                <span class="block font-mono text-2xl sm:text-3xl font-bold">15 Menit</span>
-                <span class="text-xs sm:text-sm text-neutral-dark font-serif">Hold Kuota Pembayaran QRIS</span>
+                <span class="block font-mono text-2xl sm:text-3xl font-bold">Instan</span>
+                <span class="text-xs sm:text-sm text-neutral-dark font-serif">Simulasi Pembayaran QRIS Sandbox</span>
             </div>
             <div class="border-l-2 border-primary pl-4">
                 <span class="block font-mono text-2xl sm:text-3xl font-bold">100%</span>
@@ -100,166 +100,80 @@
                 </h2>
             </div>
             <p class="font-serif text-sm sm:text-base text-neutral-dark max-w-md">
-                Setiap reservasi mewajibkan pemilihan 1 unit kamar utama dengan durasi sewa dihitung per malam. Fasilitas dirancang untuk ketenangan total.
+                Setiap reservasi dapat memilih satu atau beberapa unit sesuai ketersediaan stok dengan durasi sewa dihitung per malam.
             </p>
         </div>
 
-        <!-- 3 Room Cards Grid -->
+        <!-- Room Cards Grid (Sinkron dengan Database Inventori) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            <!-- Room 1: Safari Luxury Suite -->
-            <article class="flex flex-col border border-border-subtle bg-canvas group">
-                <div class="relative overflow-hidden aspect-4/3 bg-black">
-                    <img src="{{ asset('images/Camp_with_chair.jpg') }}"
-                         alt="Safari Luxury Suite di malam hari"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                         loading="lazy">
-                    <div class="absolute top-3 left-3 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-2.5 py-1">
-                        Kapasitas 2 - 4 Tamu
-                    </div>
-                </div>
-                <div class="p-6 grow flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-baseline justify-between gap-2 mb-2">
-                            <h3 class="text-xl font-bold font-sans text-primary">
-                                Safari Luxury Suite
-                            </h3>
+            @forelse ($rooms as $room)
+                @php
+                    $isFeatured = $loop->index === 1;
+                    $bookUrl = $room->exists
+                        ? (auth()->check() && auth()->user()?->role === 'user'
+                            ? route('dashboard.rooms.book', $room->id)
+                            : route('login'))
+                        : route('login');
+                @endphp
+                <article class="flex flex-col {{ $isFeatured ? 'border border-primary bg-white shadow-[0_6px_17px_rgba(0,0,0,0.06)] relative' : 'border border-border-subtle bg-canvas' }} group">
+                    @if ($isFeatured)
+                        <div class="absolute -top-3 right-4 z-10 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-3 py-0.5">
+                            Pilihan Favorit
                         </div>
-                        <p class="font-serif text-sm text-neutral-dark leading-relaxed mb-4">
-                            Tenda kanvas premium berarsitektur safari dengan ranjang king-size, beranda kayu privat menghadap kelembutan kabut lembah, dan pemanas air.
-                        </p>
-                        <ul class="text-xs font-mono text-neutral-dark space-y-2 border-t border-border-subtle pt-4">
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>King-size Plush Bed & Duvet Hangat</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Balkon Dek Kayu Menghadap Lembah</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Listrik 24 Jam & Teko Listrik Kopi</span>
-                            </li>
-                        </ul>
+                    @endif
+                    <div class="relative overflow-hidden aspect-4/3 bg-black">
+                        <img src="{{ $room->image_url }}"
+                             alt="{{ $room->name }} - {{ $room->category }}"
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                             loading="lazy">
+                        <div class="absolute top-3 left-3 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-2.5 py-1">
+                            {{ $room->category }}
+                        </div>
                     </div>
-                    <div class="pt-4 border-t border-border-subtle flex items-center justify-between">
+                    <div class="p-6 grow flex flex-col justify-between space-y-6">
                         <div>
-                            <span class="block text-[11px] font-mono text-muted-stone uppercase">Tarif Sewa</span>
-                            <span class="text-lg font-bold font-mono text-primary">Rp 850.000</span>
-                            <span class="text-xs text-muted-stone"> / malam</span>
+                            <div class="flex items-baseline justify-between gap-2 mb-2">
+                                <h3 class="text-xl font-bold font-sans text-primary">
+                                    {{ $room->name }}
+                                </h3>
+                            </div>
+                            <p class="font-serif text-sm text-neutral-dark leading-relaxed mb-4">
+                                {{ $room->description }}
+                            </p>
+                            <ul class="text-xs font-mono text-neutral-dark space-y-2 border-t border-border-subtle pt-4">
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-primary shrink-0"></span>
+                                    <span>Kapasitas Stok: {{ (int) $room->total_stock > 0 ? $room->total_stock.' Unit Tersedia' : 'Sedang Penuh' }}</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-primary shrink-0"></span>
+                                    <span>Check-in 14.00 WIB &middot; Check-out 12.00 WIB</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-primary shrink-0"></span>
+                                    <span>Opsi Asuransi Pembatalan Rp 25.000</span>
+                                </li>
+                            </ul>
                         </div>
-                        <a href="#panduan"
-                           class="px-4 py-2 bg-primary text-white text-xs font-semibold uppercase tracking-wider rounded-[5px] hover:bg-black transition-colors focus:ring-2 focus:ring-primary">
-                            Alur Pesan
-                        </a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- Room 2: Alpine Geodesic Dome -->
-            <article class="flex flex-col border border-primary bg-white group shadow-[0_6px_17px_rgba(0,0,0,0.06)] relative">
-                <div class="absolute -top-3 right-4 z-10 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-3 py-0.5">
-                    Paling Diminati
-                </div>
-                <div class="relative overflow-hidden aspect-4/3 bg-black">
-                    <img src="{{ asset('images/Camp_from_above.jpg') }}"
-                         alt="Alpine Geodesic Dome dengan pemandangan puncak"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                         loading="lazy">
-                    <div class="absolute top-3 left-3 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-2.5 py-1">
-                        Kapasitas 2 Tamu (Romantic)
-                    </div>
-                </div>
-                <div class="p-6 grow flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-baseline justify-between gap-2 mb-2">
-                            <h3 class="text-xl font-bold font-sans text-primary">
-                                Alpine Geodesic Dome
-                            </h3>
+                        <div class="pt-4 border-t border-border-subtle flex items-center justify-between gap-3">
+                            <div>
+                                <span class="block text-[11px] font-mono text-muted-stone uppercase">Tarif Sewa</span>
+                                <span class="text-lg font-bold font-mono text-primary tabular-nums">Rp {{ number_format((float) $room->price_per_night, 0, ',', '.') }}</span>
+                                <span class="text-xs text-muted-stone"> / malam</span>
+                            </div>
+                            <a href="{{ $bookUrl }}"
+                               class="inline-flex items-center justify-center min-h-11 px-4 py-2 bg-primary text-white text-xs font-semibold uppercase tracking-wider rounded-[5px] hover:bg-black transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                Pesan Unit
+                            </a>
                         </div>
-                        <p class="font-serif text-sm text-neutral-dark leading-relaxed mb-4">
-                            Kubah kubus futuristik dengan dinding kaca panorama 180 derajat. Menatap gugusan bintang malam langsung dari ranjang empuk dengan kamar mandi dalam.
-                        </p>
-                        <ul class="text-xs font-mono text-neutral-dark space-y-2 border-t border-border-subtle pt-4">
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Kamar Mandi Dalam (En-suite & Water Heater)</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Kaca Skylight Pemandangan Langit Bintang</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Pemanas Ruangan & Sarapan Alpine</span>
-                            </li>
-                        </ul>
                     </div>
-                    <div class="pt-4 border-t border-border-subtle flex items-center justify-between">
-                        <div>
-                            <span class="block text-[11px] font-mono text-muted-stone uppercase">Tarif Sewa</span>
-                            <span class="text-lg font-bold font-mono text-primary">Rp 1.100.000</span>
-                            <span class="text-xs text-muted-stone"> / malam</span>
-                        </div>
-                        <a href="#panduan"
-                           class="px-4 py-2 bg-primary text-white text-xs font-semibold uppercase tracking-wider rounded-[5px] hover:bg-black transition-colors focus:ring-2 focus:ring-primary">
-                            Alur Pesan
-                        </a>
-                    </div>
+                </article>
+            @empty
+                <div class="col-span-full border border-border-subtle bg-canvas p-8 text-center">
+                    <p class="font-sans font-semibold text-base text-primary">Katalog kamar sedang diperbarui</p>
+                    <p class="mt-1 font-serif text-sm text-neutral-dark">Silakan periksa kembali beberapa saat lagi atau hubungi petugas kami.</p>
                 </div>
-            </article>
-
-            <!-- Room 3: Bell Tent Pine Retreat -->
-            <article class="flex flex-col border border-border-subtle bg-canvas group">
-                <div class="relative overflow-hidden aspect-4/3 bg-black">
-                    <img src="{{ asset('images/High_standart_camp.jpg') }}"
-                         alt="Bell Tent Pine Retreat dengan api unggun"
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                         loading="lazy">
-                    <div class="absolute top-3 left-3 bg-primary text-white text-[10px] font-mono uppercase tracking-widest px-2.5 py-1">
-                        Kapasitas 2 - 3 Tamu
-                    </div>
-                </div>
-                <div class="p-6 grow flex flex-col justify-between space-y-6">
-                    <div>
-                        <div class="flex items-baseline justify-between gap-2 mb-2">
-                            <h3 class="text-xl font-bold font-sans text-primary">
-                                Bell Tent Pine Retreat
-                            </h3>
-                        </div>
-                        <p class="font-serif text-sm text-neutral-dark leading-relaxed mb-4">
-                            Tenda bell katun tebal berventilasi sejuk di tengah rapatnya pohon pinus. Dilengkapi area perapian batu privat untuk suasana api unggun malam hari.
-                        </p>
-                        <ul class="text-xs font-mono text-neutral-dark space-y-2 border-t border-border-subtle pt-4">
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Queen Bed Katun & Matras Tambahan</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Area Perapian Batu & Kayu Bakar Kering</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-primary"></span>
-                                <span>Akses Dekat Sumber Air Alami & Kafe</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="pt-4 border-t border-border-subtle flex items-center justify-between">
-                        <div>
-                            <span class="block text-[11px] font-mono text-muted-stone uppercase">Tarif Sewa</span>
-                            <span class="text-lg font-bold font-mono text-primary">Rp 650.000</span>
-                            <span class="text-xs text-muted-stone"> / malam</span>
-                        </div>
-                        <a href="#panduan"
-                           class="px-4 py-2 bg-primary text-white text-xs font-semibold uppercase tracking-wider rounded-[5px] hover:bg-black transition-colors focus:ring-2 focus:ring-primary">
-                            Alur Pesan
-                        </a>
-                    </div>
-                </div>
-            </article>
-
+            @endforelse
         </div>
     </div>
 </section>
@@ -507,7 +421,7 @@
                 </div>
                 
                 <div class="p-4 bg-[#1D1D1E] border border-[#353536] font-mono text-xs text-white leading-relaxed">
-                    Total Bayar = (Tarif Kamar x Jumlah Malam) + Premi Asuransi Pembatalan (Opsional)
+                    Total Bayar = (Tarif Kamar x Jumlah Malam x Jumlah Unit) + Premi Asuransi Pembatalan (Opsional)
                 </div>
 
                 <div class="space-y-4 font-sans text-xs sm:text-sm text-muted-stone">
@@ -826,7 +740,7 @@
                             Apakah tipe kamar glamping ramah untuk anak-anak dan lansia?
                         </h4>
                         <p class="font-serif text-xs text-neutral-dark leading-relaxed">
-                            Ya, seluruh unit glamping Atara didirikan di atas dek kayu kokoh dengan tangga landai berpegangan tangan. Tipe Safari Luxury Suite dan Dome Cabin memiliki lantai rata bebas undakan berbahaya sehingga nyaman untuk seluruh anggota keluarga.
+                            Ya, seluruh unit glamping Atara didirikan di atas dek kayu kokoh dengan tangga landai berpegangan tangan. Tipe Safari Luxury Suite, Forest Glamping Dome, dan Alpine Wooden Cabin dirancang dengan lantai rata sehingga aman untuk anak-anak maupun lansia.
                         </p>
                     </div>
 
@@ -835,7 +749,7 @@
                             Bagaimana fasilitas sanitasi dan pasokan air hangat di lokasi?
                         </h4>
                         <p class="font-serif text-xs text-neutral-dark leading-relaxed">
-                            Tipe Alpine Dome Cabin memiliki kamar mandi dalam (en-suite) lengkap dengan water heater. Untuk tipe Safari Suite dan Bell Tent, tersedia toilet privat higienis dengan pancuran air panas yang hanya berjarak beberapa langkah dari pintu kanvas tenda Anda.
+                            Seluruh tipe kamar glamping Atara dilengkapi fasilitas kamar mandi privat higienis dengan pemanas air (water heater) 24 jam, sehingga tamu tetap nyaman di suhu dingin pegunungan.
                         </p>
                     </div>
 
